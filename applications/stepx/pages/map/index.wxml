@@ -1,0 +1,86 @@
+<!-- pages/map/index.wxml -->
+<view class="container">
+  <!-- 地图 -->
+  <map
+    class="full-map"
+    latitude="{{latitude}}"
+    longitude="{{longitude}}"
+    scale="{{scale}}"
+    show-location
+    markers="{{markers}}"
+    bindtap="onMapTap"
+    bindmarkertap="onMarkerTap"
+  ></map>
+
+  <!-- 顶部信息卡片 -->
+  <view class="top-card">
+    <view class="top-header">
+      <view class="top-title">{{activity.title}}</view>
+      <view class="top-badge">
+        <text>{{completedCount}}/{{checkpoints.length}}</text>
+        <text class="badge-sep">打卡</text>
+      </view>
+    </view>
+    <view class="top-stats">
+      <view class="stat-item">
+        <text class="stat-val">{{todayKm}}</text>
+        <text class="stat-label">累计公里</text>
+      </view>
+      <view class="stat-divider"></view>
+      <view class="stat-item">
+        <text class="stat-val">{{todayStep}}</text>
+        <text class="stat-label">今日步数</text>
+      </view>
+    </view>
+    <!-- 打卡进度条 -->
+    <view class="progress-bar" wx:if="{{checkpoints.length > 0}}">
+      <view class="progress-track">
+        <view class="progress-fill" style="width: {{progressPercent}}%"></view>
+      </view>
+      <text class="progress-text">{{progressPercent}}% 完成</text>
+    </view>
+  </view>
+
+  <!-- 打卡点列表（可折叠） -->
+  <view class="checkpoint-list-panel">
+    <view class="panel-header" bindtap="viewCheckInHistory">
+      <text class="panel-title">📍 打卡点</text>
+      <text class="panel-toggle">查看记录 ></text>
+    </view>
+    <view class="checkpoint-scroll">
+      <view class="checkpoint-item {{cp.completed ? 'completed' : ''}}"
+            wx:for="{{checkpoints}}"
+            wx:key="id"
+            bindtap="onMarkerTap"
+            data-marker-id="{{index}}">
+        <view class="cp-icon">{{cp.completed ? '✅' : '📍'}}</view>
+        <view class="cp-info">
+          <text class="cp-name">{{cp.name}}</text>
+          <text class="cp-target">目标 {{cp.targetKm}}km</text>
+        </view>
+        <view class="cp-status">
+          <text class="cp-step {{cp.completed ? 'done' : ''}}">
+            {{cp.completed ? '已完成' : '未完成'}}
+          </text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部打卡按钮 -->
+  <view class="bottom-action">
+    <view class="action-tip" wx:if="{{!canCheckIn && checkpoints.length > 0}}">
+      <text>🏆 恭喜！已完成所有打卡点</text>
+    </view>
+    <view class="action-tip" wx:if="{{checkpoints.length === 0}}">
+      <text>📍 暂无打卡点配置</text>
+    </view>
+    <button
+      class="checkin-btn {{canCheckIn ? 'active' : 'disabled'}}"
+      bindtap="doCheckIn"
+      disabled="{{!canCheckIn}}"
+    >
+      {{canCheckIn ? '🎯 立即打卡' : (checkpoints.length > 0 ? '已全部完成' : '无打卡点')}}
+    </button>
+  </view>
+</view>

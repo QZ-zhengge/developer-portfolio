@@ -1,0 +1,113 @@
+﻿{% extends "base.html" %}
+
+{% block title %}SoftCup - 智能简历优化与AIGC检测{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container text-center">
+        <h1 class="hero-title">让 AI 助力你的职业发展</h1>
+        <p class="hero-subtitle">智能简历优化 + 论文 AIGC 检测，一站式解决你的文档需求</p>
+        <div class="d-flex justify-content-center gap-3">
+            {% if current_user.is_authenticated %}
+            <a href="{{ url_for('main.dashboard') }}" class="btn btn-light btn-lg">
+                <i class="bi bi-speedometer2 me-2"></i>进入仪表盘
+            </a>
+            {% else %}
+            <a href="{{ url_for('auth.register') }}" class="btn btn-light btn-lg">
+                <i class="bi bi-person-plus me-2"></i>免费注册
+            </a>
+            <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-lg">
+                <i class="bi bi-box-arrow-in-right me-2"></i>登录
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="container mb-5">
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card h-100 p-4">
+                <div class="feature-icon">
+                    <i class="bi bi-file-earmark-person"></i>
+                </div>
+                <h3 class="fw-bold mb-3">智能简历优化</h3>
+                <p class="text-muted mb-4">AI 深度分析你的简历，从结构、内容、格式多维度给出专业评分和优化建议，让你的简历脱颖而出。</p>
+                <ul class="list-unstyled text-muted mb-4">
+                    <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>多维度智能评分</li>
+                    <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>专业优化建议</li>
+                    <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>一键生成优化版</li>
+                </ul>
+                {% if current_user.is_authenticated %}
+                <a href="{{ url_for('resume.upload') }}" class="btn btn-primary mt-auto">
+                    <i class="bi bi-upload me-2"></i>上传简历
+                </a>
+                {% else %}
+                <a href="{{ url_for('auth.login') }}" class="btn btn-primary mt-auto">
+                    <i class="bi bi-box-arrow-in-right me-2"></i>登录使用
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card h-100 p-4">
+                <div class="feature-icon">
+                    <i class="bi bi-file-earmark-text"></i>
+                </div>
+                <h3 class="fw-bold mb-3">论文 AIGC 检测</h3>
+                <p class="text-muted mb-4">类似知网的 AIGC 检测逻辑，精准识别 AI 生成内容，提供详细的检测报告和降重改写建议。</p>
+                <ul class="list-unstyled text-muted mb-4">
+                    <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>精准 AIGC 检测</li>
+                    <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>详细风险分析</li>
+                    <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>智能降重建议</li>
+                </ul>
+                {% if current_user.is_authenticated %}
+                <a href="{{ url_for('paper.upload') }}" class="btn btn-primary mt-auto">
+                    <i class="bi bi-upload me-2"></i>上传论文
+                </a>
+                {% else %}
+                <a href="{{ url_for('auth.login') }}" class="btn btn-primary mt-auto">
+                    <i class="bi bi-box-arrow-in-right me-2"></i>登录使用
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works -->
+<section class="container mb-5">
+    <h2 class="text-center fw-bold mb-5">如何使用</h2>
+    <div class="row g-4">
+        <div class="col-md-4 text-center">
+            <div class="bg-white rounded-4 p-4 shadow-sm">
+                <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3" style="width: 60px; height: 60px; background: var(--primary-blue-light);">
+                    <span class="fw-bold fs-4" style="color: var(--primary-blue);">1</span>
+                </div>
+                <h5 class="fw-bold mb-2">注册/登录</h5>
+                <p class="text-muted mb-0">创建账号或登录已有账号</p>
+            </div>
+        </div>
+        <div class="col-md-4 text-center">
+            <div class="bg-white rounded-4 p-4 shadow-sm">
+                <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3" style="width: 60px; height: 60px; background: var(--primary-blue-light);">
+                    <span class="fw-bold fs-4" style="color: var(--primary-blue);">2</span>
+                </div>
+                <h5 class="fw-bold mb-2">上传文档</h5>
+                <p class="text-muted mb-0">上传简历或论文文件</p>
+            </div>
+        </div>
+        <div class="col-md-4 text-center">
+            <div class="bg-white rounded-4 p-4 shadow-sm">
+                <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3" style="width: 60px; height: 60px; background: var(--primary-blue-light);">
+                    <span class="fw-bold fs-4" style="color: var(--primary-blue);">3</span>
+                </div>
+                <h5 class="fw-bold mb-2">获取报告</h5>
+                <p class="text-muted mb-0">查看 AI 分析结果和建议</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

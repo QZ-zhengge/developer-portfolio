@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MBTI 人格测试</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+<!-- ─── 欢迎页 ─────────────────────────────────────────────── -->
+<div id="page-welcome" class="page active">
+  <div class="welcome-card">
+    <div class="logo-ring">
+      <svg viewBox="0 0 80 80" width="80" height="80">
+        <circle cx="40" cy="40" r="36" fill="none" stroke="url(#grad1)" stroke-width="4"/>
+        <defs>
+          <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#7c6ef2"/>
+            <stop offset="100%" style="stop-color:#e96cc4"/>
+          </linearGradient>
+        </defs>
+        <text x="50%" y="55%" text-anchor="middle" fill="#7c6ef2" font-size="18" font-weight="700" font-family="sans-serif">MBTI</text>
+      </svg>
+    </div>
+    <h1>探索你的人格类型</h1>
+    <p class="subtitle">93 道精选题目 · 基于官方四维度模型 · 约 10–15 分钟完成</p>
+    <div class="dim-pills">
+      <span class="pill ei">内外向 E/I</span>
+      <span class="pill sn">感觉/直觉 S/N</span>
+      <span class="pill tf">思考/情感 T/F</span>
+      <span class="pill jp">判断/感知 J/P</span>
+    </div>
+    <button class="btn-primary" id="btn-start">开始测试</button>
+    <p class="hint">请根据第一直觉作答，没有对错之分。</p>
+  </div>
+</div>
+
+<!-- ─── 答题页 ─────────────────────────────────────────────── -->
+<div id="page-quiz" class="page">
+  <header class="quiz-header">
+    <div class="progress-info">
+      <span id="q-counter">1 / 93</span>
+      <span id="q-dim-badge" class="dim-badge"></span>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" id="progress-bar"></div>
+    </div>
+  </header>
+
+  <main class="quiz-main">
+    <div class="question-card" id="question-card">
+      <p class="q-number" id="q-number">第 1 题</p>
+      <h2 class="q-text" id="q-text"></h2>
+      <div class="options" id="options-wrap"></div>
+    </div>
+  </main>
+
+  <footer class="quiz-footer">
+    <button class="btn-ghost" id="btn-prev" disabled>← 上一题</button>
+    <span class="answered-info" id="answered-info">已答 0 题</span>
+    <button class="btn-ghost" id="btn-next">下一题 →</button>
+  </footer>
+</div>
+
+<!-- ─── 结果页 ─────────────────────────────────────────────── -->
+<div id="page-result" class="page">
+  <div class="result-hero" id="result-hero">
+    <div class="result-type-badge" id="result-type-badge"></div>
+    <h2 id="result-type-name"></h2>
+    <p id="result-type-en"></p>
+  </div>
+
+  <div class="result-body">
+    <!-- 偏好强度雷达 -->
+    <section class="card section-dims">
+      <h3>四维度偏好强度</h3>
+      <div class="dim-bars" id="dim-bars"></div>
+    </section>
+
+    <!-- 人格描述 -->
+    <section class="card section-desc">
+      <h3>人格描述</h3>
+      <p id="result-desc"></p>
+    </section>
+
+    <!-- 优势与挑战 -->
+    <div class="two-col">
+      <section class="card">
+        <h3>✅ 核心优势</h3>
+        <ul id="result-strengths"></ul>
+      </section>
+      <section class="card">
+        <h3>⚠️ 成长挑战</h3>
+        <ul id="result-weaknesses"></ul>
+      </section>
+    </div>
+
+    <!-- 职业建议 -->
+    <section class="card">
+      <h3>💼 适合职业</h3>
+      <div class="tag-wrap" id="result-careers"></div>
+    </section>
+
+    <!-- 著名人物 -->
+    <section class="card">
+      <h3>🌟 同类型著名人物</h3>
+      <div class="tag-wrap" id="result-famous"></div>
+    </section>
+
+    <!-- 兼容类型 -->
+    <section class="card">
+      <h3>💞 兼容人格类型</h3>
+      <div class="tag-wrap" id="result-compatible"></div>
+    </section>
+
+    <button class="btn-primary btn-retry" id="btn-retry">重新测试</button>
+  </div>
+</div>
+
+<!-- ─── Loading 遮罩 ───────────────────────────────────────── -->
+<div id="loading" class="loading-overlay hidden">
+  <div class="spinner"></div>
+  <p>正在分析你的人格类型…</p>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+fastapi
+uvicorn[standard]
+python-jose[cryptography]
+bcrypt
+cryptography
+mysql-connector-python
+python-multipart
+pydantic
+pydantic-settings
+aiofiles
+httpx

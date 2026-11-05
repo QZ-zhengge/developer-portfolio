@@ -1,0 +1,163 @@
+﻿{% extends "base.html" %}
+
+{% block title %}简历分析详情 - SoftCup{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-file-earmark-person me-2" style="color: var(--primary-blue);"></i>简历分析详情
+            </h2>
+            <p class="text-muted mb-0">{{ analysis.original_filename }}</p>
+        </div>
+        <div>
+            <a href="{{ url_for('resume.index') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-2"></i>返回列表
+            </a>
+        </div>
+    </div>
+    
+    {% if analysis.status == 'pending' %}
+    <div class="card p-5 text-center">
+        <div class="spinner-border text-primary mb-3" role="status" style="width: 3rem; height: 3rem;">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+        <h4 class="text-muted">等待处理</h4>
+        <p class="text-muted">简历正在排队等待分析，请稍候...</p>
+    </div>
+    
+    {% elif analysis.status == 'processing' %}
+    <div class="card p-5 text-center">
+        <div class="spinner-border text-primary mb-3" role="status" style="width: 3rem; height: 3rem;">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+        <h4 class="text-muted">分析中</h4>
+        <p class="text-muted">AI 正在分析你的简历，请稍候...</p>
+        <meta http-equiv="refresh" content="5">
+    </div>
+    
+    {% elif analysis.status == 'failed' %}
+    <div class="alert alert-danger">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        <strong>分析失败</strong><br>
+        {{ analysis.error_message or '未知错误' }}
+    </div>
+    
+    {% elif analysis.status == 'completed' %}
+    <!-- 评分卡片 -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="card p-4 text-center">
+                <div class="score-circle {{ 'score-high' if analysis.overall_score >= 80 else 'score-medium' if analysis.overall_score >= 60 else 'score-low' }} mb-3">
+                    {{ analysis.overall_score }}
+                </div>
+                <h5 class="fw-bold mb-0">综合评分</h5>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card p-4 text-center">
+                <div class="mb-2">
+                    <span class="display-4 fw-bold" style="color: var(--primary-blue);">{{ analysis.structure_score or '-' }}</span>
+                </div>
+                <h6 class="text-muted mb-0">结构评分</h6>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card p-4 text-center">
+                <div class="mb-2">
+                    <span class="display-4 fw-bold" style="color: var(--primary-blue);">{{ analysis.content_score or '-' }}</span>
+                </div>
+                <h6 class="text-muted mb-0">内容评分</h6>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card p-4 text-center">
+                <div class="mb-2">
+                    <span class="display-4 fw-bold" style="color: var(--primary-blue);">{{ analysis.format_score or '-' }}</span>
+                </div>
+                <h6 class="text-muted mb-0">格式评分</h6>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 详细分析 -->
+    <div class="row g-4">
+        {% if analysis.strengths %}
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="bi bi-check-circle me-2"></i>优点</h5>
+                </div>
+                <div class="card-body">
+                    <pre class="mb-0" style="white-space: pre-wrap; font-family: inherit;">{{ analysis.strengths }}</pre>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        
+        {% if analysis.weaknesses %}
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0"><i class="bi bi-exclamation-triangle me-2"></i>不足</h5>
+                </div>
+                <div class="card-body">
+                    <pre class="mb-0" style="white-space: pre-wrap; font-family: inherit;">{{ analysis.weaknesses }}</pre>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        
+        {% if analysis.suggestions %}
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-lightbulb me-2"></i>改进建议</h5>
+                </div>
+                <div class="card-body">
+                    <pre class="mb-0" style="white-space: pre-wrap; font-family: inherit;">{{ analysis.suggestions }}</pre>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        
+        {% if analysis.optimized_content %}
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-magic me-2"></i>优化后的简历</h5>
+                    <button class="btn btn-light btn-sm" onclick="copyToClipboard()">
+                        <i class="bi bi-clipboard me-1"></i>复制
+                    </button>
+                </div>
+                <div class="card-body">
+                    <pre id="optimizedContent" class="mb-0" style="white-space: pre-wrap; font-family: inherit;">{{ analysis.optimized_content }}</pre>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <!-- 删除按钮 -->
+    <div class="mt-4 text-end">
+        <form method="POST" action="{{ url_for('resume.delete', analysis_id=analysis.id) }}" 
+              onsubmit="return confirm('确定要删除这条分析记录吗？此操作不可恢复。')">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-outline-danger">
+                <i class="bi bi-trash me-2"></i>删除记录
+            </button>
+        </form>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+function copyToClipboard() {
+    const content = document.getElementById('optimizedContent').textContent;
+    navigator.clipboard.writeText(content).then(function() {
+        alert('已复制到剪贴板');
+    });
+}
+</script>
+{% endblock %}

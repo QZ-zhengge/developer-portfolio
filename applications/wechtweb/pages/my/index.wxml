@@ -1,0 +1,89 @@
+<!-- pages/my/index.wxml -->
+<view class="container">
+  <!-- 用户信息卡片 -->
+  <view class="user-card">
+    <view class="user-avatar">
+      <open-data type="userAvatarUrl"></open-data>
+    </view>
+    <view class="user-info">
+      <view class="user-name">
+        <open-data type="userNickName"></open-data>
+      </view>
+      <view class="user-desc">微信运动用户</view>
+    </view>
+    <view class="auth-status {{hasAuth ? 'active' : ''}}">
+      {{hasAuth ? '已授权' : '未授权'}}
+    </view>
+  </view>
+
+  <!-- 今日步数大字展示 -->
+  <view class="today-highlight">
+    <view class="today-step">{{todayStep}}</view>
+    <view class="today-meta">
+      <text class="today-label">今日步数</text>
+      <text class="today-km">≈ {{todayKm}} km</text>
+    </view>
+  </view>
+
+  <!-- 累计统计 -->
+  <view class="stats-row">
+    <view class="stat-box">
+      <view class="stat-val">{{totalStep}}</view>
+      <view class="stat-lbl">累计步数</view>
+    </view>
+    <view class="stat-div"></view>
+    <view class="stat-box">
+      <view class="stat-val">{{totalKm}}</view>
+      <view class="stat-lbl">累计公里</view>
+    </view>
+    <view class="stat-div"></view>
+    <view class="stat-box">
+      <view class="stat-val">{{joinedCount}}</view>
+      <view class="stat-lbl">参与活动</view>
+    </view>
+  </view>
+
+  <!-- 功能菜单 -->
+  <view class="menu-list">
+    <view class="menu-item" bindtap="goMyActivity">
+      <text class="menu-icon">📊</text>
+      <text class="menu-text">我的活动</text>
+      <text class="menu-val" wx:if="{{activityCount > 0}}">{{activityCount}}个</text>
+      <text class="menu-arrow">></text>
+    </view>
+    <view class="menu-item" bindtap="goMyCheckin">
+      <text class="menu-icon">📍</text>
+      <text class="menu-text">打卡记录</text>
+      <text class="menu-arrow">></text>
+    </view>
+    <view class="menu-item" bindtap="goMyQrcode">
+      <text class="menu-icon">🔗</text>
+      <text class="menu-text">我的二维码</text>
+      <text class="menu-arrow">></text>
+    </view>
+    <view class="menu-item" bindtap="onShareAppMessage">
+      <text class="menu-icon">🚀</text>
+      <text class="menu-text">分享小程序</text>
+      <text class="menu-arrow">></text>
+    </view>
+    <view class="menu-item" bindtap="clearData">
+      <text class="menu-icon">🗑️</text>
+      <text class="menu-text">清除本地数据</text>
+      <text class="menu-arrow">></text>
+    </view>
+  </view>
+
+  <!-- 授权提示 -->
+  <view class="auth-tip" wx:if="{{!hasAuth}}">
+    <view class="auth-content">
+      <text class="auth-title">📱 开启微信运动</text>
+      <text class="auth-desc">授权后可以获取真实的步数数据，参与排行榜</text>
+      <button class="auth-btn" bindtap="authorizeWeRun">立即授权</button>
+    </view>
+  </view>
+
+  <!-- 版本信息 -->
+  <view class="version-info">
+    <text>健步行 v1.0.0</text>
+  </view>
+</view>

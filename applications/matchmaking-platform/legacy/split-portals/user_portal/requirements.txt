@@ -1,0 +1,8 @@
+fastapi
+uvicorn[standard]
+pymysql
+aiomysql
+python-jose[cryptography]
+passlib[pbkdf2]
+pydantic
+python-multipart

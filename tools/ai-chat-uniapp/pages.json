@@ -1,0 +1,55 @@
+{
+	"pages": [
+		{
+			"path": "pages/index/index",
+			"style": {
+				"navigationBarTitleText": "AIchat",
+				"navigationBarBackgroundColor": "#0F0F12",
+				"navigationBarTextStyle": "white",
+				"backgroundColor": "#0F0F12",
+				"enablePullDownRefresh": false
+			}
+		},
+		{
+			"path": "pages/chat/chat",
+			"style": {
+				"navigationBarTitleText": "对话",
+				"navigationBarBackgroundColor": "#0F0F12",
+				"navigationBarTextStyle": "white",
+				"backgroundColor": "#0F0F12"
+			}
+		},
+		{
+			"path": "pages/settings/settings",
+			"style": {
+				"navigationBarTitleText": "设置",
+				"navigationBarBackgroundColor": "#0F0F12",
+				"navigationBarTextStyle": "white",
+				"backgroundColor": "#0F0F12"
+			}
+		}
+	],
+	"globalStyle": {
+		"navigationBarTextStyle": "white",
+		"navigationBarTitleText": "AIchat",
+		"navigationBarBackgroundColor": "#0F0F12",
+		"backgroundColor": "#0F0F12"
+	},
+	"tabBar": {
+		"color": "#8E8E93",
+		"selectedColor": "#4D8CFF",
+		"backgroundColor": "#1C1C20",
+		"borderStyle": "black",
+		"list": [
+			{
+				"pagePath": "pages/index/index",
+				"text": "对话"
+			},
+			{
+				"pagePath": "pages/settings/settings",
+				"text": "设置"
+			}
+		]
+	},
+	"uniIdRouter": {}
+}

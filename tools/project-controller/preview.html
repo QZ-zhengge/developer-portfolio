@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<!--
+  preview.html — 静态预览页（不进构建）
+  用法：双击打开即可看 UI 样式，无需启动 C# 主程序
+  数据：嵌入三组 mock 项目
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project Controller — UI Preview</title>
+  <link rel="stylesheet" href="web/style.css" />
+  <style>
+    /* 预览模式横幅 */
+    .preview-banner {
+      background: #fef7e0;
+      color: #7c5e10;
+      padding: 10px 40px;
+      font-size: 12px;
+      border-bottom: 1px solid #f0d97a;
+    }
+  </style>
+</head>
+<body>
+  <div class="preview-banner">⚠️ 静态预览模式（数据为 mock）。运行主程序后访问 http://localhost:9000/ 看真实数据。</div>
+  <header>
+    <div class="title">Project Controller</div>
+    <div class="meta">
+      <span id="summary">--</span>
+      <span class="dot">·</span>
+      <span id="last-update">--</span>
+    </div>
+  </header>
+  <main id="projects" class="grid"></main>
+  <div id="empty" class="empty" hidden>暂无项目</div>
+  <script>
+    // Mock data 模拟 /api/status 的响应
+    const mockData = {
+      GeneratedAt: new Date().toISOString(),
+      TotalProjects: 3,
+      RunningProjects: 2,
+      Projects: [
+        {
+          Id: "p1", Name: "情绪帮手", Color: "#0078D4",
+          WorkingDirectory: "Z:\\projects\\qingxu_helper",
+          State: "running", ProcessId: 12340,
+          StartedAt: new Date(Date.now() - 3600_000).toISOString(),
+          LastOutput: "Uvicorn running on http://127.0.0.1:8000\nINFO:     Started server process",
+          CommandCount: 5, AutoStartCount: 2
+        },
+        {
+          Id: "p2", Name: "SoftwareCupAI 主项目", Color: "#16a34a",
+          WorkingDirectory: "Z:\\projects\\software_cup\\main",
+          State: "running", ProcessId: 12412,
+          StartedAt: new Date(Date.now() - 7200_000).toISOString(),
+          LastOutput: "webpack compiled successfully in 1240ms\nApp running at http://localhost:8000",
+          CommandCount: 8, AutoStartCount: 3
+        },
+        {
+          Id: "p3", Name: "WorkBuddy", Color: "#9333ea",
+          WorkingDirectory: "Z:\\tools\\workbuddy",
+          State: "stopped",
+          LastOutput: "[exited code=0]\n[stop]",
+          CommandCount: 4, AutoStartCount: 1
+        }
+      ]
+    };
+    // 直接调用 app.js 里的 render（这里 inline 一份逻辑避免跨域限制）
+    const $ = (s) => document.querySelector(s);
+    const fmt = (iso) => {
+      if (!iso) return "";
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return iso;
+      return d.toLocaleTimeString([], { hour12: false });
+    };
+    const esc = (s) => (s == null ? "" : String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"));
+    function render(data) {
+      const list = data.Projects || [];
+      $("#summary").textContent = `共 ${data.TotalProjects} 个项目 · ${data.RunningProjects} 个运行中`;
+      $("#last-update").textContent = "更新于 " + fmt(data.GeneratedAt);
+      const main = $("#projects");
+      const empty = $("#empty");
+      if (list.length === 0) { main.innerHTML = ""; empty.hidden = false; return; }
+      empty.hidden = true;
+      main.innerHTML = list.map(p => `
+        <article class="project">
+          <div class="head">
+            <span class="dot-color" style="background:${esc(p.Color || '#0078D4')}"></span>
+            <span class="name">${esc(p.Name)}</span>
+            <span style="flex:1"></span>
+            <span class="status ${esc(p.State)}">${esc(p.State)}</span>
+          </div>
+          ${(p.ProcessId || p.StartedAt) ? `
+            <div class="meta-row">
+              ${p.ProcessId ? `<span>PID ${esc(p.ProcessId)}</span>` : ""}
+              ${p.StartedAt ? `<span>启动 ${esc(p.StartedAt)}</span>` : ""}
+            </div>` : ""}
+          ${p.WorkingDirectory ? `<div class="path" title="${esc(p.WorkingDirectory)}">${esc(p.WorkingDirectory)}</div>` : ""}
+          ${p.LastOutput ? `<pre class="output">${esc(p.LastOutput)}</pre>` : ""}
+          <div class="cmd-stats">${p.CommandCount} 条命令 · ${p.AutoStartCount} 条自启</div>
+        </article>
+      `).join("");
+    }
+    render(mockData);
+  </script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+# 动融配对平台 v2.0 依赖
+# 重构后架构：core（共享）+ apps（用户端/管理端/网站）+ frontend（前后端分离）
+
+# FastAPI 框架
+fastapi>=0.100.0
+uvicorn[standard]>=0.23.0
+pydantic>=2.0.0
+
+# 数据库
+pymysql>=1.1.0
+aiomysql>=0.2.0
+
+# 认证
+python-jose[cryptography]>=3.3.0
+passlib[bcrypt]>=1.7.4
+cryptography>=3.0.0
+
+# 表单处理（FastAPI 文件上传需要）
+python-multipart>=0.0.6
+
+# 阿里云短信服务
+aliyun-python-sdk-core>=2.16.0
+aliyun-python-sdk-dysmsapi>=2.0.0
+
+# Word 文档解析（管理端上传协议支持 .docx）
+python-docx>=1.1.0

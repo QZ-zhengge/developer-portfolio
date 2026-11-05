@@ -1,0 +1,48 @@
+{
+  "build": {
+    "beforeBuildCommand": "npm run build",
+    "beforeDevCommand": "npm run dev",
+    "devPath": "http://localhost:5173",
+    "distDir": "../dist"
+  },
+  "package": {
+    "productName": "SSH Connector",
+    "version": "1.0.0"
+  },
+  "tauri": {
+    "allowlist": {
+      "all": true
+    },
+    "bundle": {
+      "active": true,
+      "targets": ["nsis"],
+      "identifier": "com.ssh.connector",
+      "icon": [
+        "icons/icon.ico",
+        "icons/icon.png"
+      ],
+      "publisher": "SSH Connector Team",
+      "shortDescription": "SSH Connector - Remote Server Management",
+      "longDescription": "A graphical SSH client with one-click connections, command copy-and-execute, and an AI integration interface."
+    },
+    "security": {
+      "csp": "default-src blob: data: filesystem: ws: wss: http: https: tauri: 'unsafe-eval' 'unsafe-inline' 'self' img-src: 'self'"
+    },
+    "updater": {
+      "active": false
+    },
+    "windows": [
+      {
+        "fullscreen": false,
+        "height": 700,
+        "resizable": true,
+        "title": "SSH Connector",
+        "width": 1200,
+        "minWidth": 800,
+        "minHeight": 500,
+        "decorations": true,
+        "transparent": false
+      }
+    ]
+  }
+}

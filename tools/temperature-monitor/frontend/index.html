@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>系统监控</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#0d0d0d;color:#e0e0e0;font-family:'Courier New',monospace;font-size:13px;padding:16px}
+  h1{color:#00ff88;font-size:16px;letter-spacing:2px;margin-bottom:16px;border-bottom:1px solid #222;padding-bottom:8px}
+  .layout{display:flex;gap:12px;align-items:flex-start}
+  .main{flex:1;min-width:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+  .sidebar{width:300px;flex-shrink:0}
+  .card{background:#111;border:1px solid #1e1e1e;border-radius:6px;padding:14px}
+  .card-title{color:#888;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px}
+  .big{font-size:28px;color:#00ff88;font-weight:bold;line-height:1}
+  .label{color:#555;font-size:11px;margin-top:2px}
+  .bar-wrap{background:#1a1a1a;border-radius:3px;height:6px;margin:6px 0 2px;overflow:hidden}
+  .bar{height:6px;border-radius:3px;transition:width .4s}
+  .green{background:#00ff88}
+  .yellow{background:#ffcc00}
+  .red{background:#ff4444}
+  .row{display:flex;justify-content:space-between;margin:3px 0;color:#bbb}
+  .row span:last-child{color:#e0e0e0}
+  .core-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:4px;margin-top:6px}
+  .core{background:#1a1a1a;border-radius:3px;padding:4px 6px;text-align:center;font-size:11px}
+  .core .cv{color:#00ff88;font-size:13px;font-weight:bold}
+  .temp-list{margin-top:6px}
+  .temp-item{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid #1a1a1a;color:#bbb}
+  .temp-item span:last-child{color:#ff9944}
+  .disk-item{margin-bottom:10px}
+  .ts{color:#333;font-size:11px;text-align:right;margin-top:12px}
+  .status-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#00ff88;animation:blink 1.2s infinite}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+  .no-temp{color:#444;font-style:italic;font-size:11px}
+  @media(max-width:900px){.layout{flex-direction:column}.sidebar{width:100%}}
+</style>
+</head>
+<body>
+<h1><span class="status-dot"></span> &nbsp;系统监控 &nbsp;<span style="color:#333;font-size:11px" id="ts">--:--:--</span></h1>
+<div class="layout">
+  <div class="main" id="main">加载中...</div>
+  <div class="sidebar" id="sidebar"></div>
+</div>
+<div class="ts">每 2 秒自动刷新</div>
+
+<script>
+function barColor(p){return p>85?'red':p>60?'yellow':'green'}
+function bar(p){return `<div class="bar-wrap"><div class="bar ${barColor(p)}" style="width:${p}%"></div></div>`}
+
+async function refresh(){
+  try{
+    const d=await fetch('/api/stats').then(r=>r.json());
+    document.getElementById('ts').textContent=d.timestamp;
+    let mainHtml='';
+
+    // CPU
+    const c=d.cpu;
+    mainHtml+=`<div class="card">
+      <div class="card-title">CPU</div>
+      <div class="big">${c.percent}<span style="font-size:14px;color:#888">%</span></div>
+      <div class="label">${c.cores_physical}物理 / ${c.cores_logical}逻辑 核心 &nbsp;·&nbsp; ${c.freq_mhz??'--'} MHz</div>
+      ${bar(c.percent)}
+      <div class="core-grid">${c.per_core.map((v,i)=>`<div class="core"><div class="cv">${v}%</div><div style="color:#444;font-size:10px">核心${i}</div></div>`).join('')}</div>
+    </div>`;
+
+    // Memory
+    const m=d.memory;
+    mainHtml+=`<div class="card">
+      <div class="card-title">内存</div>
+      <div class="big">${m.percent}<span style="font-size:14px;color:#888">%</span></div>
+      <div class="label">已用 ${m.used_gb} / ${m.total_gb} GB</div>
+      ${bar(m.percent)}
+      <div class="row"><span>可用</span><span>${m.available_gb} GB</span></div>
+      ${m.swap_total_gb>0?`<div style="margin-top:8px;color:#555;font-size:11px">交换空间</div>
+      <div class="row"><span>已用</span><span>${m.swap_used_gb} / ${m.swap_total_gb} GB</span></div>
+      ${bar(m.swap_percent)}`:''}
+    </div>`;
+
+    // Disks
+    d.disks.forEach(disk=>{
+      mainHtml+=`<div class="card">
+        <div class="card-title">硬盘 &nbsp;<span style="color:#555">${disk.device} (${disk.mountpoint})</span></div>
+        <div class="big">${disk.percent}<span style="font-size:14px;color:#888">%</span></div>
+        <div class="label">已用 ${disk.used_gb} / ${disk.total_gb} GB · ${disk.fstype}</div>
+        ${bar(disk.percent)}
+        <div class="row"><span>剩余</span><span>${disk.free_gb} GB</span></div>
+      </div>`;
+    });
+
+    // Network
+    const n=d.network;
+    mainHtml+=`<div class="card">
+      <div class="card-title">网络（累计）</div>
+      <div class="row"><span>已发送</span><span>${n.bytes_sent_mb} MB</span></div>
+      <div class="row"><span>已接收</span><span>${n.bytes_recv_mb} MB</span></div>
+    </div>`;
+
+    // Uptime
+    mainHtml+=`<div class="card">
+      <div class="card-title">系统</div>
+      <div class="row"><span>运行时间</span><span>${d.uptime}</span></div>
+    </div>`;
+
+    document.getElementById('main').innerHTML=mainHtml;
+
+    // Temperatures - separate column
+    const temps=d.temperatures;
+    const tempKeys=Object.keys(temps).filter(k=>temps[k]!==null);
+    document.getElementById('sidebar').innerHTML=`<div class="card">
+      <div class="card-title">温度</div>
+      ${tempKeys.length?
+        `<div class="temp-list">${tempKeys.map(k=>`<div class="temp-item"><span>${k}</span><span>${temps[k]} °C</span></div>`).join('')}</div>`
+        :`<div class="no-temp" style="margin-top:8px">暂无传感器数据。<br>请以管理员身份运行<br>或安装 LibreHardwareMonitor 获取完整数据。</div>`}
+    </div>`;
+  }catch(e){console.error(e)}
+}
+
+refresh();
+setInterval(refresh,2000);
+</script>
+</body>
+</html>

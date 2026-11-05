@@ -1,0 +1,19 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "CueMix",
+  "outputfilename": "CueMix",
+  "frontend:install": "npm install",
+  "frontend:build": "npm run build",
+  "frontend:dev:watcher": "npm run dev",
+  "frontend:dev:serverUrl": "auto",
+  "author": {
+    "name": "CueMix Studio"
+  },
+  "info": {
+    "companyName": "CueMix Studio",
+    "productName": "CueMix",
+    "productVersion": "1.0.0",
+    "copyright": "CueMix - 舞台耳返与伴奏分离工作台",
+    "comments": "双声道耳返工作台：右声道伴奏 / 左声道耳返母线"
+  }
+}

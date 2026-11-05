@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户协议 - 动融</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Microsoft YaHei", "PingFang SC", sans-serif; }
+        body { background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 50%, #a8c0ff 100%); min-height: 100vh; padding: 40px 20px; }
+        .container { max-width: 800px; margin: 0 auto; background: rgba(255, 255, 255, 0.95); border-radius: 20px; padding: 40px; box-shadow: 0 20px 60px rgba(0,0,0,0.15); }
+        .header { text-align: center; margin-bottom: 30px; padding-bottom: 20px; border-bottom: 2px solid #f0f0f0; }
+        .header h1 { font-size: 32px; background: linear-gradient(90deg, #ff6b9d, #6c5ce7); -webkit-background-clip: text; background-clip: text; color: transparent; letter-spacing: 4px; }
+        .meta { text-align: center; color: #999; font-size: 13px; margin-top: 8px; }
+        .content { font-size: 15px; line-height: 2; color: #444; white-space: pre-wrap; word-break: break-word; }
+        .back-btn { display: block; margin: 30px auto 0; padding: 12px 40px; background: linear-gradient(90deg, #ff6b9d, #6c5ce7); color: white; border: none; border-radius: 50px; font-size: 16px; cursor: pointer; transition: all 0.3s ease; letter-spacing: 2px; }
+        .back-btn:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(255, 107, 157, 0.4); }
+        .loading { text-align: center; color: #999; padding: 60px 0; font-size: 16px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header"><h1>用户服务协议</h1><p class="meta" id="updated-at"></p></div>
+        <div class="content" id="agreement-content"><div class="loading">加载中...</div></div>
+        <button class="back-btn" onclick="window.location.href='/'">返回</button>
+    </div>
+    <script>
+        async function loadAgreement() {
+            try {
+                const res = await fetch('/api/agreement'), data = await res.json();
+                document.getElementById('agreement-content').textContent = data.content || '暂无协议内容';
+                if (data.updated_at) {
+                    const d = new Date(data.updated_at);
+                    document.getElementById('updated-at').textContent = '最后更新：' + d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+                }
+            } catch (e) { document.getElementById('agreement-content').textContent = '加载失败，请稍后重试'; }
+        }
+        loadAgreement();
+    </script>
+</body>
+</html>

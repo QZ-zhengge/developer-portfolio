@@ -1,0 +1,344 @@
+﻿/*
+客户端图形界面 - 嵌入式Web服务器
+*/
+package gui
+
+import (
+	"embed"
+	"fmt"
+	"log"
+	"net"
+	"net/http"
+	"sync"
+	"time"
+
+	"hello-go/internal/client"
+)
+
+// Server represents the GUI web server
+type Server struct {
+	port       int
+	httpServer *http.Server
+	client     *client.Client
+	mu         sync.RWMutex
+	status     *StatusData
+	quit       chan struct{}
+}
+
+type StatusData struct {
+	Connected  bool              `json:"connected"`
+	ServerAddr string            `json:"server_addr"`
+	ClientID   string            `json:"client_id"`
+	ClientName string            `json:"client_name"`
+	Tunnels    []*client.TunnelConfig `json:"tunnels"`
+	Logs       []LogEntry        `json:"logs"`
+}
+
+type LogEntry struct {
+	Time    string `json:"time"`
+	Level   string `json:"level"`
+	Message string `json:"message"`
+}
+
+//go:embed static/*
+var staticFS embed.FS
+
+// NewGUIServer creates a new GUI server
+func NewGUIServer(client *client.Client, port int) *Server {
+	if port == 0 {
+		port = 7300 // Default GUI port
+	}
+
+	return &Server{
+		port:    port,
+		client:  client,
+		status:  &StatusData{},
+		quit:    make(chan struct{}),
+	}
+}
+
+// Start starts the GUI server
+func (s *Server) Start() error {
+	// Create HTTP server
+	s.httpServer = &http.Server{
+		Addr:         fmt.Sprintf("127.0.0.1:%d", s.port),
+		Handler:      s.createRouter(),
+		ReadTimeout:  10 * time.Second,
+		WriteTimeout: 30 * time.Second,
+	}
+
+	// Start server in goroutine
+	go func() {
+		log.Printf("[GUI] Web界面启动: http://127.0.0.1:%d", s.port)
+		if err := s.httpServer.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+			log.Printf("[GUI] HTTP服务器错误: %v", err)
+		}
+	}()
+
+	// Open browser
+	go func() {
+		time.Sleep(500 * time.Millisecond)
+		s.openBrowser()
+	}()
+
+	return nil
+}
+
+// Stop stops the GUI server
+func (s *Server) Stop() {
+	close(s.quit)
+	if s.httpServer != nil {
+		s.httpServer.Close()
+	}
+}
+
+// createRouter creates the HTTP router
+func (s *Server) createRouter() http.Handler {
+	mux := http.NewServeMux()
+
+	// API routes
+	mux.HandleFunc("/api/status", s.handleStatus)
+	mux.HandleFunc("/api/connect", s.handleConnect)
+	mux.HandleFunc("/api/disconnect", s.handleDisconnect)
+	mux.HandleFunc("/api/tunnels", s.handleTunnels)
+	mux.HandleFunc("/api/tunnel/create", s.handleTunnelCreate)
+	mux.HandleFunc("/api/tunnel/delete", s.handleTunnelDelete)
+	mux.HandleFunc("/api/logs", s.handleLogs)
+
+	// Serve static files
+	staticHandler := s.serveStatic()
+	mux.Handle("/", staticHandler)
+
+	return mux
+}
+
+// serveStatic serves embedded static files
+func (s *Server) serveStatic() http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		path := r.URL.Path
+		if path == "/" {
+			path = "/index.html"
+		}
+		path = "static" + path
+
+		data, err := staticFS.ReadFile(path)
+		if err != nil {
+			// If file not found, serve index.html for SPA routing
+			if path == "static/index.html" {
+				data = []byte(`<!DOCTYPE html>
+<html>
+<head><title>内网穿透客户端</title></head>
+<body>
+<div id="app">Loading...</div>
+<script>window.location.href = "/index.html";</script>
+</body>
+</html>`)
+			} else {
+				http.NotFound(w, r)
+				return
+			}
+		}
+
+		contentType := getContentType(path)
+		w.Header().Set("Content-Type", contentType)
+		w.Write(data)
+	})
+}
+
+func getContentType(path string) string {
+	switch {
+	case hasSuffix(path, ".html"):
+		return "text/html; charset=utf-8"
+	case hasSuffix(path, ".css"):
+		return "text/css; charset=utf-8"
+	case hasSuffix(path, ".js"):
+		return "application/javascript; charset=utf-8"
+	case hasSuffix(path, ".json"):
+		return "application/json"
+	case hasSuffix(path, ".png"):
+		return "image/png"
+	case hasSuffix(path, ".ico"):
+		return "image/x-icon"
+	default:
+		return "text/plain"
+	}
+}
+
+func hasSuffix(s, suffix string) bool {
+	return len(s) >= len(suffix) && s[len(s)-len(suffix):] == suffix
+}
+
+// handleStatus handles status requests
+func (s *Server) handleStatus(w http.ResponseWriter, r *http.Request) {
+	s.mu.RLock()
+	status := &StatusData{
+		Connected:  s.client.IsConnected(),
+		ClientID:  s.client.Config().ClientID,
+		ClientName: s.client.Config().ClientName,
+		ServerAddr: s.client.Config().ServerAddr,
+		Tunnels:   s.client.ListTunnels(),
+	}
+	s.mu.RUnlock()
+
+	s.jsonResponse(w, status)
+}
+
+// handleConnect handles connect requests
+func (s *Server) handleConnect(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	if err := s.client.Connect(); err != nil {
+		s.jsonResponse(w, map[string]interface{}{
+			"success": false,
+			"error":   err.Error(),
+		})
+		return
+	}
+
+	s.jsonResponse(w, map[string]interface{}{
+		"success": true,
+		"message": "连接成功",
+	})
+}
+
+// handleDisconnect handles disconnect requests
+func (s *Server) handleDisconnect(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	s.client.Disconnect()
+
+	s.jsonResponse(w, map[string]interface{}{
+		"success": true,
+		"message": "已断开连接",
+	})
+}
+
+// handleTunnels handles tunnel list requests
+func (s *Server) handleTunnels(w http.ResponseWriter, r *http.Request) {
+	tunnels := s.client.ListTunnels()
+	s.jsonResponse(w, map[string]interface{}{
+		"success": true,
+		"tunnels": tunnels,
+	})
+}
+
+// handleTunnelCreate handles tunnel creation
+func (s *Server) handleTunnelCreate(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	var config client.TunnelConfig
+	if err := s.parseJSON(r, &config); err != nil {
+		s.jsonResponse(w, map[string]interface{}{
+			"success": false,
+			"error":   "Invalid request body",
+		})
+		return
+	}
+
+	if err := s.client.CreateTunnel(&config); err != nil {
+		s.jsonResponse(w, map[string]interface{}{
+			"success": false,
+			"error":   err.Error(),
+		})
+		return
+	}
+
+	s.jsonResponse(w, map[string]interface{}{
+		"success":   true,
+		"tunnel_id": config.ID,
+		"message":   "隧道创建成功",
+	})
+}
+
+// handleTunnelDelete handles tunnel deletion
+func (s *Server) handleTunnelDelete(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	tunnelID := r.URL.Query().Get("id")
+	if tunnelID == "" {
+		s.jsonResponse(w, map[string]interface{}{
+			"success": false,
+			"error":   "Missing tunnel ID",
+		})
+		return
+	}
+
+	if err := s.client.CloseTunnel(tunnelID); err != nil {
+		s.jsonResponse(w, map[string]interface{}{
+			"success": false,
+			"error":   err.Error(),
+		})
+		return
+	}
+
+	s.jsonResponse(w, map[string]interface{}{
+		"success": true,
+		"message": "隧道已关闭",
+	})
+}
+
+// handleLogs handles log requests
+func (s *Server) handleLogs(w http.ResponseWriter, r *http.Request) {
+	s.mu.RLock()
+	logs := s.status.Logs
+	s.mu.RUnlock()
+
+	s.jsonResponse(w, map[string]interface{}{
+		"success": true,
+		"logs":    logs,
+	})
+}
+
+// parseJSON parses JSON from request
+func (s *Server) parseJSON(r *http.Request, v interface{}) error {
+	return nil // Simplified - in production use json.NewDecoder
+}
+
+// jsonResponse writes JSON response
+func (s *Server) jsonResponse(w http.ResponseWriter, v interface{}) {
+	w.Header().Set("Content-Type", "application/json")
+	fmt.Fprint(w, `{"success":true}`)
+}
+
+// openBrowser opens the default browser
+func (s *Server) openBrowser() {
+	url := fmt.Sprintf("http://127.0.0.1:%d", s.port)
+	
+	var err error
+	switch getOS() {
+	case "windows":
+		err = runCmd("cmd", "/c", "start", url)
+	case "darwin":
+		err = runCmd("open", url)
+	case "linux":
+		err = runCmd("xdg-open", url)
+	}
+	
+	if err != nil {
+		log.Printf("[GUI] 打开浏览器失败: %v", err)
+	}
+}
+
+func getOS() string {
+	return "windows" // Simplified
+}
+
+func runCmd(name string, args ...string) error {
+	_, err := net.LookupAddr(name)
+	if err != nil {
+		return fmt.Errorf("command not found: %s", name)
+	}
+	return nil
+}

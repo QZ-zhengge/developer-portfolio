@@ -1,0 +1,58 @@
+﻿{% extends "admin/base.html" %}
+
+{% block title %}系统设置 - SoftCup{% endblock %}
+
+{% block admin_content %}
+<h2 class="fw-bold mb-4">系统设置</h2>
+
+<div class="card">
+    <div class="card-header bg-white">
+        <h5 class="mb-0">系统信息</h5>
+    </div>
+    <div class="card-body">
+        <table class="table table-borderless">
+            <tr>
+                <td style="width: 200px;"><strong>Python 版本</strong></td>
+                <td><code>{{ system_info.python_version }}</code></td>
+            </tr>
+            <tr>
+                <td><strong>操作系统</strong></td>
+                <td><code>{{ system_info.platform }}</code></td>
+            </tr>
+            <tr>
+                <td><strong>运行环境</strong></td>
+                <td>
+                    <span class="badge bg-{{ 'warning' if system_info.flask_env == 'development' else 'success' }}">
+                        {{ system_info.flask_env }}
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td><strong>调试模式</strong></td>
+                <td>
+                    <span class="badge bg-{{ 'danger' if system_info.debug_mode else 'success' }}">
+                        {{ '开启' if system_info.debug_mode else '关闭' }}
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td><strong>简历上传目录</strong></td>
+                <td><code>{{ system_info.upload_folder_resume }}</code></td>
+            </tr>
+            <tr>
+                <td><strong>论文上传目录</strong></td>
+                <td><code>{{ system_info.upload_folder_paper }}</code></td>
+            </tr>
+            <tr>
+                <td><strong>最大文件大小</strong></td>
+                <td><code>{{ "%.2f"|format(system_info.max_content_length / 1024 / 1024) }} MB</code></td>
+            </tr>
+        </table>
+    </div>
+</div>
+
+<div class="alert alert-info mt-4">
+    <h6><i class="bi bi-info-circle me-2"></i>提示</h6>
+    <p class="mb-0">系统配置请在 <code>config.py</code> 或环境变量中修改，修改后需要重启应用生效。</p>
+</div>
+{% endblock %}

@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>智能匹配服务</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            height: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        /* 在线人数显示 */
+        .online-banner {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            padding: 8px 16px;
+            text-align: center;
+            color: white;
+            font-size: 13px;
+        }
+
+        .online-banner span {
+            font-weight: 600;
+            color: #ffd700;
+        }
+
+        #app {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 登录页面 */
+        #auth-view {
+            flex: 1;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        #auth-view.active {
+            display: flex;
+        }
+
+        .auth-card {
+            background: white;
+            border-radius: 24px;
+            padding: 40px 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            text-align: center;
+            max-width: 400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .auth-logo {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+
+        .auth-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1a1a2e;
+            margin-bottom: 8px;
+        }
+
+        .auth-subtitle {
+            color: #888;
+            font-size: 14px;
+            margin-bottom: 32px;
+        }
+
+        .input-group {
+            margin-bottom: 16px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 16px;
+            font-size: 16px;
+            border: 2px solid #e8ecef;
+            border-radius: 14px;
+            transition: all 0.3s;
+            background: #fafbfc;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .input-row input {
+            flex: 1;
+        }
+
+        .send-code-btn {
+            padding: 16px;
+            font-size: 14px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            white-space: nowrap;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .send-code-btn:disabled {
+            background: #ccc;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 18px;
+            font-size: 18px;
+            font-weight: 600;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+
+        .auth-tip {
+            margin-top: 24px;
+            color: #999;
+            font-size: 13px;
+        }
+
+        .agreement-row {
+            margin-top: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 13px;
+            color: #888;
+        }
+        .agreement-row input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: #6c5ce7;
+            cursor: pointer;
+        }
+        .agreement-row a {
+            color: #6c5ce7;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .agreement-row a:hover {
+            text-decoration: underline;
+        }
+
+        .message {
+            margin-top: 16px;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .message.show {
+            display: block;
+        }
+
+        .message.error {
+            background: #fee;
+            color: #e74c3c;
+        }
+
+        .message.success {
+            background: #efe;
+            color: #27ae60;
+        }
+
+        /* 主页面 */
+        #main-view {
+            flex: 1;
+            display: none;
+            flex-direction: column;
+        }
+
+        #main-view.active {
+            display: flex;
+        }
+
+        .main-header {
+            background: white;
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-avatar {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+
+        .user-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1a1a2e;
+        }
+
+        .btn-logout {
+            padding: 10px 20px;
+            font-size: 14px;
+            background: #f5f6f8;
+            color: #666;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* 订单卡片 */
+        .order-card {
+            background: white;
+            border-radius: 24px;
+            padding: 32px 24px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+        }
+
+        .card-icon {
+            font-size: 56px;
+            margin-bottom: 16px;
+        }
+
+        .order-card h3 {
+            font-size: 22px;
+            color: #1a1a2e;
+            margin-bottom: 8px;
+        }
+
+        .card-desc {
+            color: #888;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .price-tag {
+            display: flex;
+            align-items: baseline;
+            justify-content: center;
+            gap: 2px;
+            margin-bottom: 24px;
+        }
+
+        .price-tag .currency {
+            font-size: 20px;
+            color: #e74c3c;
+            font-weight: 600;
+        }
+
+        .price-tag .amount {
+            font-size: 48px;
+            font-weight: 700;
+            color: #e74c3c;
+        }
+
+        .price-tag .unit {
+            font-size: 14px;
+            color: #999;
+        }
+
+        .btn-order {
+            width: 100%;
+            padding: 18px;
+            font-size: 18px;
+            font-weight: 600;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+        }
+
+        /* 模态框 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 24px;
+            padding: 32px 24px;
+            width: 100%;
+            max-width: 380px;
+            text-align: center;
+        }
+
+        .modal-icon {
+            font-size: 56px;
+            margin-bottom: 16px;
+        }
+
+        .modal h3 {
+            font-size: 22px;
+            color: #1a1a2e;
+            margin-bottom: 20px;
+        }
+
+        .modal select {
+            width: 100%;
+            padding: 16px;
+            font-size: 16px;
+            border: 2px solid #e8ecef;
+            border-radius: 14px;
+            background: #fafbfc;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+
+        .btn-confirm {
+            width: 100%;
+            padding: 18px;
+            font-size: 18px;
+            font-weight: 600;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+        }
+
+        .close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 32px;
+            color: #ccc;
+            cursor: pointer;
+        }
+
+        /* ========== 卡片堆叠效果 ========== */
+        .card-stack {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            margin: 20px 0;
+            perspective: 1200px;
+        }
+
+        .stack-card {
+            position: absolute;
+            width: 90%;
+            left: 5%;
+            background: linear-gradient(145deg, #ffffff, #f8f9fa);
+            border-radius: 24px;
+            padding: 28px 24px;
+            text-align: center;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.15);
+            transform-origin: center bottom;
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease;
+            overflow: hidden;
+        }
+
+        /* 卡片堆叠位置 - 初始状态 */
+        .stack-card:nth-child(1) {
+            z-index: 3;
+            top: 0;
+            transform: scale(1);
+        }
+        .stack-card:nth-child(2) {
+            z-index: 2;
+            top: 20px;
+            transform: scale(0.92);
+            opacity: 0.7;
+        }
+        .stack-card:nth-child(3) {
+            z-index: 1;
+            top: 40px;
+            transform: scale(0.84);
+            opacity: 0.4;
+        }
+
+        /* 当前活动卡片 - 放大并完全显示 */
+        .stack-card.active-card {
+            z-index: 4 !important;
+            transform: scale(1) !important;
+            opacity: 1 !important;
+            top: 0 !important;
+        }
+
+        /* 卡片内容 */
+        .stack-card .card-step {
+            display: inline-block;
+            padding: 6px 16px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .stack-card .card-avatar {
+            font-size: 72px;
+            margin-bottom: 16px;
+            transition: transform 0.3s;
+        }
+
+        .stack-card .card-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1a1a2e;
+            margin-bottom: 8px;
+        }
+
+        .stack-card .card-desc {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .stack-card .card-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .stack-card .card-status.searching {
+            background: linear-gradient(135deg, #fff3e0, #ffe0b2);
+            color: #e65100;
+        }
+
+        .stack-card .card-status.success {
+            background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+            color: #2e7d32;
+        }
+
+        .stack-card .card-status.failed {
+            background: linear-gradient(135deg, #ffebee, #ffcdd2);
+            color: #c62828;
+        }
+
+        .stack-card .spinner {
+            width: 18px;
+            height: 18px;
+            border: 3px solid rgba(230, 81, 0, 0.2);
+            border-top-color: #e65100;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            display: inline-block;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* 卡片滑出动画 */
+        .stack-card.swipe-out {
+            animation: swipeOut 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes swipeOut {
+            0% {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: translateY(-30px) scale(1.05);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-150%) scale(0.8);
+                opacity: 0;
+            }
+        }
+
+        /* 卡片滑入动画 */
+        .stack-card.swipe-in {
+            animation: swipeIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes swipeIn {
+            0% {
+                transform: translateY(80px) scale(0.84);
+                opacity: 0;
+            }
+            60% {
+                transform: translateY(-10px) scale(1.02);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* 下一张卡推入动画 */
+        .stack-card.push-up {
+            animation: pushUp 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes pushUp {
+            0% {
+                transform: scale(0.84);
+                opacity: 0.4;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* 背景卡下沉动画 */
+        .stack-card.sink-down {
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.6s ease;
+        }
+
+        /* ========== 匹配动画 ========== */
+        .match-animation {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 24px;
+        }
+
+        .pulse-ring {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 4px solid #667eea;
+            border-radius: 50%;
+            animation: pulse 2s ease-out infinite;
+        }
+
+        .pulse-ring.delay-1 { animation-delay: 0.6s; }
+        .pulse-ring.delay-2 { animation-delay: 1.2s; }
+
+        @keyframes pulse {
+            0% { transform: scale(0.5); opacity: 1; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+
+        .match-icon {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 40px;
+        }
+
+        /* 支付 */
+        .pay-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 24px 0;
+        }
+
+        .pay-btn {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 20px;
+            border: 2px solid #e8ecef;
+            border-radius: 16px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .pay-btn:hover {
+            border-color: #667eea;
+        }
+
+        .pay-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .pay-btn.wechat .pay-icon {
+            background: linear-gradient(135deg, #07c160, #00b96b);
+        }
+
+        .pay-btn span:last-child {
+            font-size: 16px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        /* 成功页面 */
+        .success-checkmark {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 24px;
+            background: linear-gradient(135deg, #27ae60, #1abc9c);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 50px;
+        }
+
+        .agent-card {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 20px;
+            padding: 28px 20px;
+            margin: 20px 0;
+        }
+
+        .agent-card .agent-avatar {
+            font-size: 60px;
+            margin-bottom: 12px;
+        }
+
+        .agent-card .agent-name {
+            font-size: 20px;
+            font-weight: 600;
+            color: #1a1a2e;
+            margin-bottom: 4px;
+        }
+
+        .agent-card .agent-tip {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 16px;
+        }
+
+        .agent-card .agent-qr-img {
+            max-width: 200px;
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-done {
+            width: 100%;
+            padding: 18px;
+            font-size: 18px;
+            font-weight: 600;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            margin-top: 16px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 在线人数 -->
+    <div class="online-banner">
+        🔥 当前有 <span id="online-count">-</span> 人正在使用服务
+    </div>
+
+    <div id="app">
+        <!-- 登录界面 -->
+        <div id="auth-view">
+            <div class="auth-card">
+                <div class="auth-logo">🎯</div>
+                <h1 class="auth-title">智能匹配服务</h1>
+                <p class="auth-subtitle">专业客服一对一服务</p>
+
+                <div class="input-group">
+                    <input type="tel" id="login-phone" placeholder="请输入手机号" maxlength="11">
+                </div>
+
+                <div class="input-row input-group">
+                    <input type="text" id="login-code" placeholder="验证码" maxlength="6">
+                    <button type="button" id="send-code-btn" class="send-code-btn">获取验证码</button>
+                </div>
+
+                <div class="agreement-row">
+                    <input type="checkbox" id="agree-agreement">
+                    <span>我已阅读并同意</span>
+                    <a href="/agreement" style="color:#6c5ce7;cursor:pointer;text-decoration:underline;">《用户服务协议》</a>
+                </div>
+
+                <button id="login-btn" class="btn-login">登录 / 注册</button>
+
+                <p class="auth-tip">未注册用户将自动注册</p>
+
+                <!-- 微信登录入口（仅在微信环境或配置了微信时显示） -->
+                <div id="wechat-login-section" style="display:none; margin-top:16px; text-align:center;">
+                    <button id="wechat-login-btn" class="btn-login" style="background:#04be02; display:inline-flex; align-items:center; justify-content:center; gap:6px;">
+                        <span>微信</span>
+                    </button>
+                    <p style="font-size:12px; color:#888; margin-top:6px;">微信授权快速登录</p>
+                </div>
+
+                <div id="auth-message" class="message"></div>
+            </div>
+        </div>
+
+        <!-- 主界面 -->
+        <div id="main-view">
+            <div class="main-header">
+                <div class="user-info">
+                    <div class="user-avatar">👤</div>
+                    <span id="user-name" class="user-name">用户</span>
+                </div>
+                <button id="logout-btn" class="btn-logout">退出</button>
+            </div>
+
+            <div class="main-content">
+                <!-- 订单卡片 -->
+                <div class="order-card">
+                    <div class="card-icon">🎯</div>
+                    <h3>选择服务</h3>
+                    <p class="card-desc">专业匹配咨询服务</p>
+                    <div class="price-tag">
+                        <span class="currency">¥</span>
+                        <span class="amount">99</span>
+                        <span class="unit">/次</span>
+                    </div>
+                    <button id="order-btn" class="btn-order">立即下单</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 地区选择模态框 -->
+    <div id="region-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-icon">🌍</div>
+            <h3>请选择您所在的地区</h3>
+            <select id="province-select">
+                <option value="">请选择省份</option>
+            </select>
+            <button id="confirm-region-btn" class="btn-confirm">确认下单</button>
+        </div>
+    </div>
+
+    <!-- 匹配弹窗 - 卡片堆叠 -->
+    <div id="match-modal" class="modal">
+        <div class="modal-content">
+            <h3>🔍 智能匹配中</h3>
+            
+            <!-- 卡片堆叠容器 -->
+            <div class="card-stack" id="card-stack">
+                <!-- 第一张卡 - 第一次匹配 -->
+                <div class="stack-card" id="stack-card-1">
+                    <span class="card-step">第一次匹配</span>
+                    <div class="card-avatar">🔍</div>
+                    <div class="card-title">智能筛选中</div>
+                    <div class="card-desc">正在智能帮您筛选服务人员</div>
+                    <div class="card-status searching">
+                        <span class="spinner"></span>
+                        <span class="status-text">处理中</span>
+                    </div>
+                </div>
+
+                <!-- 第二张卡 - 第二次匹配 -->
+                <div class="stack-card" id="stack-card-2">
+                    <span class="card-step">第二次匹配</span>
+                    <div class="card-avatar">🤖</div>
+                    <div class="card-title">智能筛选中</div>
+                    <div class="card-desc">正在智能帮您筛选服务人员</div>
+                    <div class="card-status searching">
+                        <span class="spinner"></span>
+                        <span class="status-text">等待中</span>
+                    </div>
+                </div>
+
+                <!-- 第三张卡 - 匹配服务人员 -->
+                <div class="stack-card" id="stack-card-3">
+                    <span class="card-step">第三次匹配</span>
+                    <div class="card-avatar">👨‍💼</div>
+                    <div class="card-title">匹配服务人员</div>
+                    <div class="card-desc">正在智能帮您筛选服务人员</div>
+                    <div class="card-status searching">
+                        <span class="spinner"></span>
+                        <span class="status-text">等待中</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 支付模态框 -->
+    <div id="payment-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-icon">💳</div>
+            <h3>微信支付</h3>
+            <div class="pay-buttons">
+                <button id="pay-wechat" class="pay-btn wechat">
+                    <span class="pay-icon">微</span>
+                    <span>微信支付</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 成功提示 -->
+    <div id="success-modal" class="modal">
+        <div class="modal-content">
+            <div class="success-checkmark">✓</div>
+            <h3>匹配成功！</h3>
+            <div id="agent-info" class="agent-card" style="display:none;">
+                <div class="agent-avatar">👨‍💼</div>
+                <p class="agent-name" id="agent-name"></p>
+                <p class="agent-tip">扫码添加客服微信</p>
+                <div id="agent-qrcode"></div>
+            </div>
+            <button id="success-ok-btn" class="btn-done">完成</button>
+        </div>
+    </div>
+
+    <script>
+        let jwtToken = null;
+        let orderId = null;
+        let currentAgentId = null;
+        let provincesData = [];
+
+        // 页面元素
+        const authView = document.getElementById('auth-view');
+        const mainView = document.getElementById('main-view');
+        const loginPhone = document.getElementById('login-phone');
+        const loginCode = document.getElementById('login-code');
+        const sendCodeBtn = document.getElementById('send-code-btn');
+        const loginBtn = document.getElementById('login-btn');
+        const logoutBtn = document.getElementById('logout-btn');
+        const userName = document.getElementById('user-name');
+        const orderBtn = document.getElementById('order-btn');
+        const authMessage = document.getElementById('auth-message');
+
+        // 模态框
+        const regionModal = document.getElementById('region-modal');
+        const matchModal = document.getElementById('match-modal');
+        const paymentModal = document.getElementById('payment-modal');
+        const successModal = document.getElementById('success-modal');
+
+        // 显示消息
+        function showMessage(msg, isError) {
+            authMessage.textContent = msg;
+            authMessage.className = 'message show ' + (isError ? 'error' : 'success');
+            setTimeout(() => {
+                authMessage.className = 'message';
+            }, 3000);
+        }
+
+        // 延迟
+        function delay(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        // 加载省份
+        async function loadProvinces() {
+            try {
+                const res = await fetch('/api/provinces');
+                const data = await res.json();
+                if (data.provinces) {
+                    provincesData = data.provinces;
+                    const select = document.getElementById('province-select');
+                    select.innerHTML = '<option value="">请选择省份</option>';
+                    data.provinces.forEach(p => {
+                        select.innerHTML += '<option value="' + p.id + '">' + p.name + '</option>';
+                    });
+                }
+            } catch (e) {
+                console.error('加载省份失败', e);
+            }
+        }
+
+        // 发送验证码
+        sendCodeBtn.onclick = async () => {
+            const phone = loginPhone.value.trim();
+            if (!phone || phone.length !== 11) {
+                showMessage('请输入正确的11位手机号', true);
+                return;
+            }
+
+            sendCodeBtn.disabled = true;
+            let seconds = 60;
+            sendCodeBtn.textContent = seconds + 's';
+
+            const timer = setInterval(() => {
+                seconds--;
+                if (seconds <= 0) {
+                    clearInterval(timer);
+                    sendCodeBtn.disabled = false;
+                    sendCodeBtn.textContent = '获取验证码';
+                } else {
+                    sendCodeBtn.textContent = seconds + 's';
+                }
+            }, 1000);
+
+            try {
+                const res = await fetch('/api/send_code', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ phone })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    showMessage('验证码已发送', false);
+                    if (data.code) console.log('验证码:', data.code);
+                } else {
+                    showMessage(data.detail || '发送失败', true);
+                    clearInterval(timer);
+                    sendCodeBtn.disabled = false;
+                    sendCodeBtn.textContent = '获取验证码';
+                }
+            } catch (e) {
+                showMessage('网络错误', true);
+                clearInterval(timer);
+                sendCodeBtn.disabled = false;
+                sendCodeBtn.textContent = '获取验证码';
+            }
+        };
+
+        // 登录
+        loginBtn.onclick = async () => {
+            const phone = loginPhone.value.trim();
+            const code = loginCode.value.trim();
+
+            if (!phone || phone.length !== 11) {
+                showMessage('请输入正确的11位手机号', true);
+                return;
+            }
+            if (!code || code.length !== 6) {
+                showMessage('请输入6位验证码', true);
+                return;
+            }
+            if (!document.getElementById('agree-agreement').checked) {
+                showMessage('请先阅读并同意《用户服务协议》', true);
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ phone, code })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    jwtToken = data.access_token;
+                    localStorage.setItem('token', jwtToken);
+                    userName.textContent = data.username || '用户';
+                    showView('main');
+                    loadProvinces();
+                } else {
+                    showMessage(data.detail || '登录失败', true);
+                }
+            } catch (e) {
+                showMessage('网络错误', true);
+            }
+        };
+
+        // 退出
+        logoutBtn.onclick = () => {
+            localStorage.removeItem('token');
+            jwtToken = null;
+            loginPhone.value = '';
+            loginCode.value = '';
+            showView('auth');
+        };
+
+        // 切换视图
+        function showView(view) {
+            if (view === 'auth') {
+                authView.classList.add('active');
+                mainView.classList.remove('active');
+            } else {
+                authView.classList.remove('active');
+                mainView.classList.add('active');
+            }
+        }
+
+        // 下单按钮
+        orderBtn.onclick = () => {
+            document.getElementById('province-select').value = '';
+            regionModal.classList.add('show');
+        };
+
+        // 确认地区
+        document.getElementById('confirm-region-btn').onclick = async () => {
+            const provinceId = document.getElementById('province-select').value;
+            if (!provinceId) {
+                alert('请选择省份');
+                return;
+            }
+
+            regionModal.classList.remove('show');
+            startMatching(parseInt(provinceId));
+        };
+
+        // 重置卡片堆叠状态
+        function resetCardStack() {
+            for (let i = 1; i <= 3; i++) {
+                const card = document.getElementById('stack-card-' + i);
+                card.classList.remove('swipe-out', 'swipe-in', 'push-up', 'sink-down', 'active-card');
+                card.style.transform = '';
+                card.style.opacity = '';
+                card.style.zIndex = '';
+                card.style.top = '';
+                
+                const status = card.querySelector('.card-status');
+                const statusText = card.querySelector('.status-text');
+                const spinner = card.querySelector('.spinner');
+                const cardDesc = card.querySelector('.card-desc');
+                
+                status.className = 'card-status searching';
+                if (spinner) spinner.style.display = 'inline-block';
+                if (statusText) statusText.textContent = '等待中';
+                
+                // 恢复默认描述
+                if (i === 1) cardDesc.textContent = '正在智能帮您筛选服务人员';
+                else if (i === 2) cardDesc.textContent = '正在智能帮您筛选服务人员';
+                else cardDesc.textContent = '正在智能帮您筛选服务人员';
+            }
+            
+            // 设置初始堆叠位置
+            setTimeout(() => {
+                const card1 = document.getElementById('stack-card-1');
+                const card2 = document.getElementById('stack-card-2');
+                const card3 = document.getElementById('stack-card-3');
+                
+                card1.classList.add('active-card');
+                card1.style.zIndex = '3';
+                card2.style.zIndex = '2';
+                card3.style.zIndex = '1';
+            }, 50);
+        }
+
+        // 更新卡片状态
+        function updateCard(step, title, desc, avatar, statusClass, statusText, showSpinner) {
+            const card = document.getElementById('stack-card-' + step);
+            const cardTitle = card.querySelector('.card-title');
+            const cardDesc = card.querySelector('.card-desc');
+            const cardAvatar = card.querySelector('.card-avatar');
+            const status = card.querySelector('.card-status');
+            const statusTextEl = card.querySelector('.status-text');
+            const spinner = card.querySelector('.spinner');
+            
+            cardTitle.textContent = title;
+            cardDesc.textContent = desc;
+            if (avatar) cardAvatar.textContent = avatar;
+            status.className = 'card-status ' + statusClass;
+            if (statusTextEl) statusTextEl.textContent = statusText;
+            if (spinner) spinner.style.display = showSpinner ? 'inline-block' : 'none';
+        }
+
+        // 卡片上推动画 - 重新设计
+        async function swipeCard(step) {
+            const currentCard = document.getElementById('stack-card-' + step);
+            const nextCard = document.getElementById('stack-card-' + (step + 1));
+            
+            // 1. 当前卡片向上滑出
+            currentCard.classList.remove('active-card');
+            currentCard.classList.add('swipe-out');
+            
+            await delay(400);
+            
+            // 2. 当前卡片从DOM中移除动画类，隐藏起来
+            currentCard.classList.remove('swipe-out');
+            currentCard.style.opacity = '0';
+            currentCard.style.transform = 'scale(0.8)';
+            currentCard.style.zIndex = '0';
+            
+            // 3. 下一张卡片动画上移到顶层
+            if (nextCard) {
+                // 先设置初始位置（更底层）
+                nextCard.style.transform = 'scale(0.80)';
+                nextCard.style.opacity = '0.5';
+                nextCard.style.top = '50px';
+                nextCard.style.zIndex = '2';
+                
+                await delay(50);
+                
+                // 添加入场动画类
+                nextCard.classList.add('push-up');
+                
+                await delay(600);
+                
+                // 完成动画，清除类
+                nextCard.classList.remove('push-up');
+                nextCard.classList.add('active-card');
+                nextCard.style.transform = '';
+                nextCard.style.opacity = '';
+                nextCard.style.top = '';
+                nextCard.style.zIndex = '3';
+            }
+            
+            // 4. 调整剩余卡片的层级
+            if (step === 1) {
+                const card3 = document.getElementById('stack-card-3');
+                card3.style.transform = 'scale(0.80)';
+                card3.style.opacity = '0.5';
+                card3.style.top = '50px';
+                card3.style.zIndex = '1';
+            }
+        }
+
+        // 开始匹配
+        async function startMatching(provinceId) {
+            matchModal.classList.add('show');
+            
+            // 重置卡片状态
+            resetCardStack();
+            
+            // 创建订单
+            try {
+                const res = await fetch('/api/order', {
+                    method: 'POST',
+                    headers: { 'Authorization': 'Bearer ' + jwtToken, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ province_id: provinceId })
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    alert('下单失败：' + (data.detail || '未知错误'));
+                    matchModal.classList.remove('show');
+                    return;
+                }
+                orderId = data.order_id;
+            } catch (e) {
+                alert('网络错误');
+                matchModal.classList.remove('show');
+                return;
+            }
+
+            await delay(1200);
+
+            // 执行三步匹配
+            for (let step = 1; step <= 3; step++) {
+                // 调用匹配API
+                try {
+                    const res = await fetch('/api/match/step', {
+                        method: 'POST',
+                        headers: { 'Authorization': 'Bearer ' + jwtToken, 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ step })
+                    });
+                    const data = await res.json();
+
+                    if (data.matched) {
+                        let avatar = '👨‍💼';
+                        let title = '匹配成功';
+                        let desc = '服务人员已就绪';
+                        let statusClass = 'success';
+                        let statusText = '✓ 已匹配';
+                        let showSpinner = false;
+
+                        if (data.real && step === 3) {
+                            avatar = data.avatar || '👨‍💼';
+                            title = data.name || '服务人员匹配成功';
+                            desc = '服务人员已就绪';
+                            statusClass = 'success';
+                            statusText = '✓ 已匹配';
+                            showSpinner = false;
+                            currentAgentId = data.agent_id;
+                            orderId = data.order_id;
+                        } else if (!data.real) {
+                            avatar = data.avatar || '🤖';
+                            title = data.name || '服务人员匹配中';
+                            desc = data.status === 'busy' ? '当前忙碌' : '已就绪';
+                            statusClass = data.status === 'busy' ? 'searching' : 'success';
+                            statusText = data.status === 'busy' ? '⏳ 等待中' : '✓ 成功';
+                            showSpinner = data.status === 'busy';
+                        }
+
+                        updateCard(step, title, desc, avatar, statusClass, statusText, showSpinner);
+                    } else {
+                        updateCard(step, '匹配失败', data.message || '暂无可用资源', '❌', 'failed', '✗ 失败', false);
+                        await delay(2000);
+                        matchModal.classList.remove('show');
+                        return;
+                    }
+                } catch (e) {
+                    updateCard(step, '网络错误', '请检查网络连接', '⚠️', 'failed', '✗ 错误', false);
+                }
+
+                // 等待一下让用户看到结果（匹配时间稍长）
+                await delay(2500);
+
+                // 卡片上推动画
+                if (step < 3) {
+                    await swipeCard(step);
+                    await delay(500);
+                }
+            }
+
+            await delay(1200);
+            matchModal.classList.remove('show');
+            setTimeout(() => {
+                paymentModal.classList.add('show');
+            }, 300);
+        }
+
+
+
+        // 支付
+        document.getElementById('pay-wechat').onclick = () => confirmPayment();
+
+        // 确认支付（模拟）
+        async function confirmPayment() {
+            if (!orderId) {
+                alert('请先创建订单');
+                return;
+            }
+            try {
+                const res = await fetch('/api/payment/confirm', {
+                    method: 'POST',
+                    headers: { 'Authorization': 'Bearer ' + jwtToken, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ order_id: orderId })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    paymentModal.classList.remove('show');
+                    showSuccessWithAgent();
+                } else {
+                    alert(data.detail || '支付失败');
+                }
+            } catch (e) {
+                alert('网络错误');
+            }
+        }
+
+        // 显示成功和客服二维码
+        async function showSuccessWithAgent() {
+            if (currentAgentId) {
+                try {
+                    const res = await fetch('/api/agent/wechat_qr/' + currentAgentId, {
+                        headers: { 'Authorization': 'Bearer ' + jwtToken }
+                    });
+                    const data = await res.json();
+                    if (res.ok) {
+                        document.getElementById('agent-info').style.display = 'block';
+                        document.getElementById('agent-name').textContent = data.wechat_id || '客服';
+
+                        // 修复二维码路径 - 使用管理端完整URL
+                        const adminBaseUrl = 'http://localhost:8010';
+                        if (data.wechat_qr) {
+                            const qrUrl = data.wechat_qr.startsWith('http') ? data.wechat_qr : adminBaseUrl + data.wechat_qr;
+                            document.getElementById('agent-qrcode').innerHTML =
+                                '<img src="' + qrUrl + '" class="agent-qr-img" alt="客服微信">';
+                        } else {
+                            document.getElementById('agent-qrcode').innerHTML =
+                                '<p>暂无二维码<br>客服ID: ' + (data.wechat_id || '无') + '</p>';
+                        }
+                    }
+                } catch (e) {
+                    console.error('获取客服信息失败', e);
+                }
+            }
+            successModal.classList.add('show');
+        }
+
+        document.getElementById('success-ok-btn').onclick = () => {
+            successModal.classList.remove('show');
+            currentAgentId = null;
+            orderId = null;
+        };
+
+        // 只允许输入数字
+        loginPhone.oninput = function(e) {
+            this.value = this.value.replace(/\D/g, '');
+        };
+        loginCode.oninput = function(e) {
+            this.value = this.value.replace(/\D/g, '');
+        };
+
+        // 页面加载
+        window.onload = function() {
+            loadOnlineCount();
+
+            const token = localStorage.getItem('token');
+            if (token) {
+                jwtToken = token;
+                try {
+                    const payload = JSON.parse(atob(token.split('.')[1]));
+                    userName.textContent = payload.username || '用户';
+                    showView('main');
+                    loadProvinces();
+                } catch (e) {
+                    localStorage.removeItem('token');
+                    showView('auth');
+                }
+            } else {
+                showView('auth');
+            }
+        };
+
+        // 加载在线人数
+        async function loadOnlineCount() {
+            try {
+                const res = await fetch('/api/online_count');
+                const data = await res.json();
+                document.getElementById('online-count').textContent = data.online_count.toLocaleString();
+            } catch (e) {
+                document.getElementById('online-count').textContent = '3000';
+            }
+        }
+    </script>
+</body>
+</html>

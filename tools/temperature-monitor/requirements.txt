@@ -1,0 +1,3 @@
+flask
+psutil
+wmi; sys_platform == "win32"

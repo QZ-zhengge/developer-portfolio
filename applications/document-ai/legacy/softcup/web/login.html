@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>登录页面 | 蓝白简约设计</title>
+    <style>
+        /* 全局样式重置 & 基础变量 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            /* 修改：深蓝色渐变背景 */
+            background: linear-gradient(135deg, #0c2d5e 0%, #1a4d8c 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            scroll-behavior: smooth;
+        }
+
+        /* 主卡片容器 - 改为白色背景 */
+        .login-container {
+            width: 100%;
+            max-width: 420px;
+            background: #ffffff;
+            border-radius: 2rem;
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.3), 0 2px 8px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .login-container:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 30px 55px -15px rgba(0, 0, 0, 0.35);
+        }
+
+        /* 头部 - 白色背景，文字蓝色系 */
+        .login-header {
+            background: #ffffff;
+            padding: 2rem 2rem 1rem 2rem;
+            text-align: center;
+            border-bottom: 1px solid #dce5f2;
+        }
+
+        .logo-area {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            /* 修改：蓝色渐变Logo背景 */
+            background: linear-gradient(135deg, #1a4d8c, #0c2d5e);
+            width: 56px;
+            height: 56px;
+            border-radius: 30px;
+            margin-bottom: 1rem;
+            box-shadow: 0 8px 18px rgba(26, 77, 140, 0.3);
+        }
+
+        .logo-area svg {
+            width: 28px;
+            height: 28px;
+        }
+
+        .login-header h2 {
+            font-size: 1.8rem;
+            /* 修改：深蓝色文字 */
+            color: #0c2d5e;
+            margin-bottom: 0.25rem;
+        }
+
+        .login-header p {
+            /* 修改：灰色文字 */
+            color: #6c8db0;
+            font-size: 0.9rem;
+        }
+
+        /* 表单区域 */
+        .form-body {
+            padding: 2rem;
+            background: #ffffff;
+        }
+
+        /* 输入组 */
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            /* 修改：深蓝色文字 */
+            color: #0c2d5e;
+            margin-bottom: 0.5rem;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 0.9rem 1rem;
+            /* 修改：蓝色边框 */
+            border: 1.5px solid #3b82f6;
+            border-radius: 0.8rem;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+            outline: none;
+            font-family: inherit;
+            /* 修改：深色文字 */
+            color: #1e3a5f;
+            background: #ffffff;
+        }
+
+        .input-group input::placeholder {
+            /* 修改：浅蓝色占位符 */
+            color: #9bb9d9;
+        }
+
+        .input-group input:focus {
+            /* 修改：聚焦时更深的蓝色边框 */
+            border-color: #1a4d8c;
+            box-shadow: 0 0 0 3px rgba(26, 77, 140, 0.1);
+        }
+
+        /* 选项行 */
+        .options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.8rem;
+            font-size: 0.85rem;
+        }
+
+        .remember {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            /* 修改：蓝色系文字 */
+            color: #1e3a5f;
+            cursor: pointer;
+        }
+
+        .remember input {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+            /* 修改：复选框蓝色调 */
+            accent-color: #3b82f6;
+        }
+
+        .forgot {
+            /* 修改：蓝色链接 */
+            color: #3b82f6;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .forgot:hover {
+            text-decoration: underline;
+            color: #1a4d8c;
+        }
+
+        /* 登录按钮 - 保持原有渐变风格，调整为蓝色系 */
+        .login-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #3b82f6, #1a4d8c);
+            border: none;
+            padding: 0.9rem;
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 0.8rem;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-family: inherit;
+        }
+
+        .login-btn:hover {
+            background: linear-gradient(135deg, #2563eb, #0c2d5e);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(59, 130, 246, 0.4);
+        }
+
+        .login-btn:active {
+            transform: translateY(0);
+        }
+
+        /* 注册链接 */
+        .signup {
+            text-align: center;
+            margin-top: 1.8rem;
+            font-size: 0.85rem;
+            /* 修改：灰色文字 */
+            color: #6c8db0;
+        }
+
+        .signup a {
+            /* 修改：蓝色链接 */
+            color: #3b82f6;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .signup a:hover {
+            text-decoration: underline;
+            color: #1a4d8c;
+        }
+
+        /* 响应式 */
+        @media (max-width: 480px) {
+            .form-body {
+                padding: 1.5rem;
+            }
+            .login-header {
+                padding: 1.5rem 1.5rem 0.8rem;
+            }
+            .login-header h2 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-header">
+            <div class="logo-area">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z" fill="white"/>
+                </svg>
+            </div>
+            <h2>欢迎回来</h2>
+            <p>请登录您的账户</p>
+        </div>
+
+        <div class="form-body">
+            <form id="loginForm">
+                <div class="input-group">
+                    <label>邮箱 / 手机号</label>
+                    <input type="text" id="username" placeholder="请输入邮箱或手机号" autocomplete="username">
+                </div>
+                <div class="input-group">
+                    <label>密码</label>
+                    <input type="password" id="password" placeholder="请输入密码" autocomplete="current-password">
+                </div>
+                <div class="options">
+                    <label class="remember">
+                        <input type="checkbox" id="remember"> 记住密码
+                    </label>
+                    <a href="#" class="forgot" id="forgotBtn">忘记密码？</a>
+                </div>
+                <button type="submit" class="login-btn" id="loginBtn">登 录</button>
+                <div class="signup">
+                    还没有账号？ <a href="#" id="signupBtn">立即注册</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * 登录页面交互功能
+         * 包含：表单验证、记住密码、本地存储、消息提示等
+         */
+
+        // ==================== 等待页面加载完成后执行 ====================
+        document.addEventListener('DOMContentLoaded', function() {
+
+            // ==================== 获取页面元素 ====================
+            const usernameInput = document.getElementById('username');
+            const passwordInput = document.getElementById('password');
+            const loginForm = document.getElementById('loginForm');
+            const loginBtn = document.getElementById('loginBtn');
+            const rememberCheckbox = document.getElementById('remember');
+            const forgotBtn = document.getElementById('forgotBtn');
+            const signupBtn = document.getElementById('signupBtn');
+
+            // ==================== 页面初始化：加载保存的账号 ====================
+            const savedUsername = localStorage.getItem('savedUsername');
+
+            if (savedUsername) {
+                usernameInput.value = savedUsername;
+                rememberCheckbox.checked = true;
+            }
+
+            // ==================== 工具函数：显示提示消息 ====================
+            function showMessage(msg, isError = false) {
+                const oldMsg = document.querySelector('.form-message');
+                if (oldMsg) {
+                    oldMsg.remove();
+                }
+
+                const messageDiv = document.createElement('div');
+                messageDiv.className = 'form-message';
+                messageDiv.textContent = msg;
+
+                messageDiv.style.padding = '0.75rem';
+                messageDiv.style.borderRadius = '0.6rem';
+                messageDiv.style.marginBottom = '1rem';
+                messageDiv.style.fontSize = '0.85rem';
+                messageDiv.style.textAlign = 'center';
+
+                if (isError) {
+                    messageDiv.style.backgroundColor = '#fee2e2';
+                    messageDiv.style.color = '#dc2626';
+                    messageDiv.style.border = '1px solid #fecaca';
+                } else {
+                    messageDiv.style.backgroundColor = '#dcfce7';
+                    messageDiv.style.color = '#16a34a';
+                    messageDiv.style.border = '1px solid #bbf7d0';
+                }
+
+                const formBody = document.querySelector('.form-body');
+                formBody.insertBefore(messageDiv, loginForm);
+
+                setTimeout(function() {
+                    messageDiv.remove();
+                }, 3000);
+            }
+
+            // ==================== 核心功能：登录验证 ====================
+            function handleLogin(event) {
+                event.preventDefault();
+
+                const username = usernameInput.value.trim();
+                const password = passwordInput.value.trim();
+
+                if (username === '') {
+                    showMessage('请输入用户名/邮箱', true);
+                    usernameInput.focus();
+                    return;
+                }
+
+                if (password === '') {
+                    showMessage('请输入密码', true);
+                    passwordInput.focus();
+                    return;
+                }
+
+                if (username.includes('@')) {
+                    if (!username.includes('.com') && !username.includes('.cn')) {
+                        showMessage('邮箱格式似乎不正确', true);
+                        return;
+                    }
+                }
+
+                // 预设演示账号
+                const isValidLogin = (username === 'admin' && password === '123456') ||
+                                      (username === 'test@example.com' && password === '123456');
+
+                if (isValidLogin) {
+                    if (rememberCheckbox.checked) {
+                        localStorage.setItem('savedUsername', username);
+                    } else {
+                        localStorage.removeItem('savedUsername');
+                    }
+
+                    showMessage('登录成功！正在跳转...', false);
+
+                    setTimeout(function() {
+                        alert('演示模式：登录成功！\n实际项目中会跳转到首页');
+                    }, 2000);
+
+                } else {
+                    showMessage('用户名或密码错误，请重试\n(演示账号: admin / 123456)', true);
+                    passwordInput.value = '';
+                    passwordInput.focus();
+                }
+            }
+
+            // ==================== 辅助功能：忘记密码 ====================
+            function handleForgot() {
+                showMessage('密码重置链接已发送到您的邮箱（演示功能）', false);
+            }
+
+            // ==================== 辅助功能：注册账号 ====================
+            function handleSignup() {
+                showMessage('注册功能开发中，请稍后再试（演示模式）', false);
+            }
+
+            // ==================== 事件绑定 ====================
+            loginForm.addEventListener('submit', handleLogin);
+
+            forgotBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                handleForgot();
+            });
+
+            signupBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                handleSignup();
+            });
+
+            passwordInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleLogin(e);
+                }
+            });
+
+        });
+    </script>
+</body>
+</html>

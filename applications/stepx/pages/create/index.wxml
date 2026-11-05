@@ -1,0 +1,132 @@
+<!-- pages/create/index.wxml -->
+<view class="container">
+  <view class="form-card">
+    <!-- 活动类型指示 -->
+    <view class="type-indicator" wx:if="{{activityType === 'map'}}">
+      <text class="type-badge type-map">🗺️ 地图打卡活动</text>
+    </view>
+
+    <!-- 基本信息 -->
+    <view class="form-section">
+      <view class="section-title">基本信息</view>
+      
+      <view class="form-item">
+        <view class="form-label">活动标题 <text class="required">*</text></view>
+        <input class="form-input" placeholder="请输入活动标题" value="{{title}}" bindinput="onTitleInput" />
+      </view>
+
+      <view class="form-item">
+        <view class="form-label">活动简介</view>
+        <textarea class="form-textarea" placeholder="请输入活动简介（选填）" value="{{description}}" bindinput="onDescInput" />
+      </view>
+
+      <view class="form-row">
+        <view class="form-item half">
+          <view class="form-label">开始日期 <text class="required">*</text></view>
+          <picker mode="date" value="{{startDate}}" bindchange="onStartDateChange">
+            <view class="picker-value">{{startDate || '请选择'}}</view>
+          </picker>
+        </view>
+        <view class="form-item half">
+          <view class="form-label">结束日期 <text class="required">*</text></view>
+          <picker mode="date" value="{{endDate}}" bindchange="onEndDateChange">
+            <view class="picker-value">{{endDate || '请选择'}}</view>
+          </picker>
+        </view>
+      </view>
+    </view>
+
+    <!-- 参与信息设置 -->
+    <view class="form-section">
+      <view class="section-title">参与信息设置</view>
+      
+      <view class="form-item">
+        <view class="form-label">允许报名时间段</view>
+        <view class="form-row">
+          <picker mode="date" value="{{regStartDate}}" bindchange="onRegStartDateChange">
+            <view class="picker-value">{{regStartDate || '开始日期'}}</view>
+          </picker>
+          <text class="date-separator">至</text>
+          <picker mode="date" value="{{regEndDate}}" bindchange="onRegEndDateChange">
+            <view class="picker-value">{{regEndDate || '结束日期'}}</view>
+          </picker>
+        </view>
+      </view>
+
+      <!-- 分组设置 -->
+      <view class="form-item">
+        <view class="form-label-row">
+          <view class="form-label">允许分组</view>
+          <switch checked="{{allowGroup}}" bindchange="onAllowGroupChange" color="#4CAF50"/>
+        </view>
+        <view class="group-input-area" wx:if="{{allowGroup}}">
+          <input class="form-input" placeholder="输入分组名称，按回车添加" bindconfirm="addGroup" />
+          <view class="group-tags">
+            <view class="group-tag" wx:for="{{groups}}" wx:key="index">
+              {{item}}
+              <text class="group-tag-del" bindtap="removeGroup" data-index="{{index}}">×</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 必填信息设置 -->
+    <view class="form-section">
+      <view class="section-title">必填信息</view>
+      <view class="form-item">
+        <view class="form-label-row">
+          <view class="form-label">姓名</view>
+          <switch checked="{{requireName}}" bindchange="onRequireNameChange" color="#4CAF50"/>
+        </view>
+      </view>
+      <view class="form-item">
+        <view class="form-label-row">
+          <view class="form-label">手机号</view>
+          <switch checked="{{requirePhone}}" bindchange="onRequirePhoneChange" color="#4CAF50"/>
+        </view>
+      </view>
+      <view class="form-item">
+        <view class="form-label-row">
+          <view class="form-label">邮箱</view>
+          <switch checked="{{requireEmail}}" bindchange="onRequireEmailChange" color="#4CAF50"/>
+        </view>
+      </view>
+      <view class="form-item">
+        <view class="form-label-row">
+          <view class="form-label">工号</view>
+          <switch checked="{{requireEmpNo}}" bindchange="onRequireEmpNoChange" color="#4CAF50"/>
+        </view>
+      </view>
+      <view class="form-item">
+        <view class="form-label-row">
+          <view class="form-label">备注</view>
+          <switch checked="{{requireNote}}" bindchange="onRequireNoteChange" color="#4CAF50"/>
+        </view>
+      </view>
+    </view>
+
+    <!-- 地图打卡设置 -->
+    <view class="form-section" wx:if="{{activityType === 'map'}}">
+      <view class="section-title">打卡点设置</view>
+      <view class="map-tip">请在地图上标记打卡地点</view>
+      <map class="map-preview" latitude="{{mapCenter.latitude}}" longitude="{{mapCenter.longitude}}" scale="12" show-location bindtap="addCheckpoint">
+        <cover-view class="map-overlay">点击添加打卡点</cover-view>
+      </map>
+      <view class="checkpoint-list">
+        <view class="checkpoint-item" wx:for="{{checkpoints}}" wx:key="index">
+          <view class="checkpoint-info">
+            <text class="checkpoint-name">{{item.name || '打卡点 ' + (index + 1)}}</text>
+            <text class="checkpoint-distance">目标距离: {{item.targetKm}} 公里</text>
+          </view>
+          <text class="checkpoint-del" bindtap="removeCheckpoint" data-index="{{index}}">删除</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 提交按钮 -->
+    <view class="submit-section">
+      <button class="submit-btn" bindtap="submitForm">创建活动</button>
+    </view>
+  </view>
+</view>

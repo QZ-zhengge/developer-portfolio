@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>动融 - 智能匹配服务</title>
+    <style>
+        /* ── Reset & Base ─────────────────────────────────────── */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            height: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #87CEEB 0%, #b8d4f5 40%, #a8c0ff 100%);
+            min-height: 100vh;
+            color: #2c3e50;
+            position: relative;
+        }
+
+        /* ── 背景粒子层 ───────────────────────────────────────── */
+        #particles-bg {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* ── 浮动光球 ─────────────────────────────────────────── */
+        .orb {
+            position: fixed;
+            z-index: 1;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: orbFloat 6s ease-in-out forwards;
+        }
+
+        @keyframes orbFloat {
+            0%   { transform: translateY(0) scale(1); opacity: 0.6; }
+            50%  { transform: translateY(-50vh) scale(1.3); opacity: 0.3; }
+            100% { transform: translateY(-100vh) scale(0.5); opacity: 0; }
+        }
+
+        /* ── 在线人数横幅 ─────────────────────────────────────── */
+        .online-banner {
+            position: relative;
+            z-index: 10;
+            background: rgba(255, 255, 255, 0.22);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.35);
+            padding: 10px 16px;
+            text-align: center;
+            color: rgba(60, 80, 140, 0.9);
+            font-size: 13px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        .online-banner span {
+            font-weight: 700;
+            color: #3a6fcf;
+        }
+
+        /* ── App 容器 ─────────────────────────────────────────── */
+        #app {
+            position: relative;
+            z-index: 10;
+            min-height: calc(100vh - 41px);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ── 登录视图 ─────────────────────────────────────────── */
+        #auth-view {
+            flex: 1;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 24px 20px;
+        }
+
+        #auth-view.active {
+            display: flex;
+            animation: fadeUp 0.6s ease-out forwards;
+        }
+
+        .auth-card {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.65);
+            border-radius: 28px;
+            padding: 44px 32px 36px;
+            box-shadow: 0 24px 64px rgba(91, 134, 229, 0.15), 0 4px 16px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+        }
+
+        .auth-logo {
+            font-size: 52px;
+            margin-bottom: 4px;
+            animation: logoBounce 2.5s ease-in-out infinite;
+        }
+
+        @keyframes logoBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .auth-brand {
+            font-size: 32px;
+            font-weight: 800;
+            background: linear-gradient(90deg, #4A90D9, #6C5CE7, #5B86E5);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: 6px;
+            margin-bottom: 6px;
+        }
+
+        .auth-subtitle {
+            color: rgba(80, 100, 160, 0.75);
+            font-size: 14px;
+            margin-bottom: 32px;
+            letter-spacing: 1px;
+        }
+
+        /* ── 输入框 ───────────────────────────────────────────── */
+        .input-group {
+            margin-bottom: 14px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 15px 18px;
+            font-size: 15px;
+            border: 2px solid rgba(91, 134, 229, 0.15);
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.8);
+            transition: border-color 0.3s, box-shadow 0.3s, transform 0.2s;
+            font-family: inherit;
+            color: #333;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #5B86E5;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(91, 134, 229, 0.12);
+            transform: translateY(-1px);
+        }
+
+        .input-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .input-row input {
+            flex: 1;
+        }
+
+        /* ── 发送验证码按钮 ───────────────────────────────────── */
+        .send-code-btn {
+            padding: 15px 16px;
+            font-size: 13px;
+            background: linear-gradient(135deg, #5B86E5, #36D1DC);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            white-space: nowrap;
+            cursor: pointer;
+            font-weight: 600;
+            transition: opacity 0.3s, transform 0.2s;
+            font-family: inherit;
+            letter-spacing: 0.5px;
+        }
+
+        .send-code-btn:hover {
+            opacity: 0.88;
+            transform: translateY(-1px);
+        }
+
+        .send-code-btn:disabled {
+            background: #ddd;
+            color: #aaa;
+            transform: none;
+        }
+
+        /* ── 主按钮 ───────────────────────────────────────────── */
+        .btn-primary {
+            width: 100%;
+            padding: 17px;
+            font-size: 17px;
+            font-weight: 700;
+            background: linear-gradient(90deg, #5B86E5, #36D1DC, #5B86E5);
+            background-size: 200% auto;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            letter-spacing: 3px;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 8px 24px rgba(91, 134, 229, 0.35);
+            font-family: inherit;
+            animation: bgShift 4s linear infinite;
+            margin-top: 6px;
+        }
+
+        @keyframes bgShift {
+            0%   { background-position: 0%   50%; }
+            50%  { background-position: 100% 50%; }
+            100% { background-position: 0%   50%; }
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            animation: btnShine 2.5s linear infinite;
+        }
+
+        @keyframes btnShine {
+            0%   { left: -100%; }
+            100% { left: 150%; }
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 14px 36px rgba(91, 134, 229, 0.45);
+        }
+
+        .btn-primary:active {
+            transform: translateY(1px);
+            box-shadow: 0 4px 12px rgba(91, 134, 229, 0.3);
+        }
+
+        /* ── 协议行 ───────────────────────────────────────────── */
+        .agreement-row {
+            margin-top: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 13px;
+            color: rgba(80, 100, 160, 0.75);
+        }
+
+        .agreement-row input[type="checkbox"] {
+            width: 16px; height: 16px;
+            accent-color: #5B86E5;
+            cursor: pointer;
+        }
+
+        .agreement-row a {
+            color: #4A90D9;
+            text-decoration: none;
+        }
+
+        .agreement-row a:hover { text-decoration: underline; }
+
+        .auth-tip {
+            margin-top: 16px;
+            color: rgba(80, 100, 160, 0.55);
+            font-size: 12px;
+        }
+
+        /* ── 消息提示 ─────────────────────────────────────────── */
+        .message {
+            margin-top: 14px;
+            padding: 11px 14px;
+            border-radius: 12px;
+            font-size: 13px;
+            display: none;
+            animation: msgPop 0.3s ease-out forwards;
+        }
+
+        .message.show { display: block; }
+
+        @keyframes msgPop {
+            0% { opacity: 0; transform: scale(0.95) translateY(-4px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .message.error   { background: rgba(231, 76, 60, 0.1);  color: #c0392b; }
+        .message.success { background: rgba(46, 213, 115, 0.1); color: #27ae60; }
+
+        /* ── 主视图 ───────────────────────────────────────────── */
+        #main-view {
+            flex: 1;
+            display: none;
+            flex-direction: column;
+        }
+
+        #main-view.active {
+            display: flex;
+            animation: fadeUp 0.5s ease-out forwards;
+        }
+
+        @keyframes fadeUp {
+            0%   { opacity: 0; transform: translateY(24px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ── 顶部 Header ──────────────────────────────────────── */
+        .main-header {
+            background: rgba(255, 255, 255, 0.82);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            padding: 14px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 2px 16px rgba(91, 134, 229, 0.08);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-avatar {
+            width: 42px; height: 42px;
+            background: linear-gradient(135deg, #5B86E5, #36D1DC);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            box-shadow: 0 4px 12px rgba(91, 134, 229, 0.3);
+        }
+
+        .user-name {
+            font-size: 16px;
+            font-weight: 700;
+            background: linear-gradient(90deg, #4A90D9, #6C5CE7);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .btn-logout {
+            padding: 9px 18px;
+            font-size: 13px;
+            background: rgba(91, 134, 229, 0.1);
+            color: #4A90D9;
+            border: 1.5px solid rgba(91, 134, 229, 0.25);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .btn-logout:hover {
+            background: rgba(91, 134, 229, 0.18);
+            transform: translateY(-1px);
+        }
+
+        /* ── 主内容 ───────────────────────────────────────────── */
+        .main-content {
+            flex: 1;
+            padding: 24px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        /* ── 订单卡片 ─────────────────────────────────────────── */
+        .order-card {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            border-radius: 28px;
+            padding: 40px 28px 32px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(91, 134, 229, 0.12), 0 4px 16px rgba(0, 0, 0, 0.04);
+            width: 100%;
+            max-width: 400px;
+            animation: cardFloat 4s ease-in-out infinite;
+        }
+
+        @keyframes cardFloat {
+            0%, 100% { transform: translateY(0); }
+            50%       { transform: translateY(-6px); }
+        }
+
+        .card-icon {
+            font-size: 56px;
+            margin-bottom: 16px;
+            animation: iconPulse 2.5s ease-in-out infinite;
+        }
+
+        @keyframes iconPulse {
+            0%, 100% { transform: scale(1); }
+            50%       { transform: scale(1.12); }
+        }
+
+        .order-card h3 {
+            font-size: 22px;
+            font-weight: 700;
+            background: linear-gradient(90deg, #4A90D9, #6C5CE7);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 6px;
+            letter-spacing: 2px;
+        }
+
+        .card-desc {
+            color: rgba(80, 100, 160, 0.75);
+            font-size: 14px;
+            margin-bottom: 20px;
+            letter-spacing: 0.5px;
+        }
+
+        /* ── 模态框 ───────────────────────────────────────────── */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(40, 60, 120, 0.38);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.show {
+            display: flex;
+            animation: modalIn 0.35s ease-out forwards;
+        }
+
+        @keyframes modalIn {
+            0%   { opacity: 0; }
+            100% { opacity: 1; }
+        }
+
+        .modal-content {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            border-radius: 28px;
+            padding: 36px 28px;
+            width: 100%;
+            max-width: 380px;
+            text-align: center;
+            box-shadow: 0 24px 64px rgba(91, 134, 229, 0.18);
+            animation: contentSlide 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes contentSlide {
+            0%   { opacity: 0; transform: translateY(40px) scale(0.92); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .modal-icon {
+            font-size: 52px;
+            margin-bottom: 14px;
+            animation: iconPulse 2.5s ease-in-out infinite;
+        }
+
+        .modal h3 {
+            font-size: 20px;
+            font-weight: 700;
+            background: linear-gradient(90deg, #4A90D9, #6C5CE7);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+        }
+
+        .modal select {
+            width: 100%;
+            padding: 15px 18px;
+            font-size: 15px;
+            border: 2px solid rgba(91, 134, 229, 0.18);
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.9);
+            cursor: pointer;
+            margin-bottom: 20px;
+            font-family: inherit;
+            color: #555;
+            transition: border-color 0.3s;
+        }
+
+        .modal select:focus {
+            outline: none;
+            border-color: #5B86E5;
+        }
+
+        /* ── 卡片堆叠容器 ─────────────────────────────────────── */
+        .card-stack {
+            position: relative;
+            width: 100%;
+            height: 380px;
+            margin: 16px 0;
+            perspective: 1200px;
+        }
+
+        .stack-card {
+            position: absolute;
+            width: 92%;
+            left: 4%;
+            background: rgba(255, 255, 255, 0.92);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            border-radius: 24px;
+            padding: 26px 22px;
+            text-align: center;
+            box-shadow: 0 12px 40px rgba(91, 134, 229, 0.12);
+            transform-origin: center bottom;
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease;
+            overflow: hidden;
+        }
+
+        .stack-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #5B86E5, #36D1DC);
+            border-radius: 24px 24px 0 0;
+        }
+
+        .stack-card:nth-child(1) { z-index: 3; top: 0;   transform: scale(1);    }
+        .stack-card:nth-child(2) { z-index: 2; top: 18px; transform: scale(0.93); opacity: 0.7; }
+        .stack-card:nth-child(3) { z-index: 1; top: 36px; transform: scale(0.86); opacity: 0.4; }
+
+        .stack-card.active-card {
+            z-index: 4 !important;
+            transform: scale(1) !important;
+            opacity: 1 !important;
+            top: 0 !important;
+        }
+
+        .stack-card .card-step {
+            display: inline-block;
+            padding: 5px 16px;
+            background: linear-gradient(135deg, #5B86E5, #36D1DC);
+            color: white;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 14px;
+            letter-spacing: 1px;
+        }
+
+        .stack-card .card-avatar {
+            font-size: 64px;
+            margin-bottom: 12px;
+            transition: transform 0.3s;
+        }
+
+        .stack-card .card-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 6px;
+        }
+
+        .stack-card .card-desc {
+            font-size: 13px;
+            color: rgba(80, 100, 160, 0.75);
+            margin-bottom: 16px;
+            line-height: 1.5;
+        }
+
+        .stack-card .card-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 18px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .stack-card .card-status.searching {
+            background: rgba(91, 134, 229, 0.1);
+            color: #3a6fcf;
+        }
+
+        .stack-card .card-status.success {
+            background: rgba(46, 213, 115, 0.1);
+            color: #1e8449;
+        }
+
+        .stack-card .card-status.failed {
+            background: rgba(231, 76, 60, 0.1);
+            color: #c0392b;
+        }
+
+        .stack-card .spinner {
+            width: 16px; height: 16px;
+            border: 2.5px solid rgba(91, 134, 229, 0.2);
+            border-top-color: #5B86E5;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            display: inline-block;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .stack-card.swipe-out {
+            animation: swipeOut 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes swipeOut {
+            0%   { transform: translateY(0) scale(1); opacity: 1; }
+            50%  { transform: translateY(-24px) scale(1.04); opacity: 1; }
+            100% { transform: translateY(-150%) scale(0.8); opacity: 0; }
+        }
+
+        .stack-card.push-up {
+            animation: pushUp 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes pushUp {
+            0%   { transform: scale(0.86); opacity: 0.4; }
+            100% { transform: scale(1);    opacity: 1;   }
+        }
+
+        /* ── 脉冲动画（匹配） ─────────────────────────────────── */
+        .match-animation {
+            position: relative;
+            width: 110px; height: 110px;
+            margin: 0 auto 20px;
+        }
+
+        .pulse-ring {
+            position: absolute;
+            width: 100%; height: 100%;
+            border: 3px solid #5B86E5;
+            border-radius: 50%;
+            animation: pulse 2s ease-out infinite;
+        }
+
+        .pulse-ring.delay-1 { animation-delay: 0.65s; }
+        .pulse-ring.delay-2 { animation-delay: 1.3s; }
+
+        @keyframes pulse {
+            0%   { transform: scale(0.4); opacity: 1; }
+            100% { transform: scale(1.6); opacity: 0; }
+        }
+
+        .match-icon {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 38px;
+        }
+
+        /* ── 成功页面 ─────────────────────────────────────────── */
+        .success-checkmark {
+            width: 96px; height: 96px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, #5B86E5, #36D1DC);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 46px;
+            box-shadow: 0 12px 36px rgba(91, 134, 229, 0.35);
+            animation: successPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes successPop {
+            0%   { transform: scale(0); opacity: 0; }
+            60%  { transform: scale(1.15); opacity: 1; }
+            100% { transform: scale(1); }
+        }
+
+        .agent-card {
+            background: rgba(232, 240, 255, 0.6);
+            border: 1px solid rgba(91, 134, 229, 0.15);
+            border-radius: 20px;
+            padding: 24px 18px;
+            margin: 16px 0;
+        }
+
+        .agent-card .agent-avatar { font-size: 52px; margin-bottom: 10px; }
+
+        .agent-card .agent-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 4px;
+        }
+
+        .agent-card .agent-tip {
+            color: rgba(80, 100, 160, 0.75);
+            font-size: 13px;
+            margin-bottom: 14px;
+        }
+
+        .agent-card .agent-qr-img {
+            max-width: 180px;
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(91, 134, 229, 0.15);
+        }
+
+        /* ── 确认弹窗 ─────────────────────────────────────────── */
+        .confirm-tip {
+            color: rgba(80, 100, 160, 0.75);
+            font-size: 14px;
+            margin-bottom: 24px;
+            letter-spacing: 0.5px;
+        }
+
+        .confirm-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn-cancel {
+            flex: 1;
+            padding: 17px;
+            font-size: 16px;
+            font-weight: 600;
+            background: rgba(91, 134, 229, 0.08);
+            color: #5B86E5;
+            border: 2px solid rgba(91, 134, 229, 0.2);
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .btn-cancel:hover {
+            background: rgba(91, 134, 229, 0.15);
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+<body>
+    <!-- 粒子背景 -->
+    <div id="particles-bg"></div>
+
+    <!-- 在线人数 -->
+    <div class="online-banner">
+        当前有 <span id="online-count">—</span> 人正在使用服务
+    </div>
+
+    <div id="app">
+
+        <!-- ── 登录视图 ──────────────────────────────────────── -->
+        <div id="auth-view">
+            <div class="auth-card">
+                <div class="auth-logo">🎯</div>
+                <div class="auth-brand">动融</div>
+                <p class="auth-subtitle">用心陪伴，让每一份情感都有温度</p>
+
+                <div class="input-group">
+                    <input type="tel" id="login-phone" placeholder="请输入手机号" maxlength="11">
+                </div>
+
+                <div class="input-row input-group">
+                    <input type="text" id="login-code" placeholder="验证码" maxlength="6">
+                    <button type="button" id="send-code-btn" class="send-code-btn">获取验证码</button>
+                </div>
+
+                <div class="agreement-row">
+                    <input type="checkbox" id="agree-agreement">
+                    <span>我已阅读并同意</span>
+                    <a href="/agreement">《用户服务协议》</a>
+                </div>
+
+                <button id="login-btn" class="btn-primary">登录 / 注册</button>
+                <p class="auth-tip">未注册用户将自动注册</p>
+
+                <div id="auth-message" class="message"></div>
+            </div>
+        </div>
+
+        <!-- ── 主视图 ────────────────────────────────────────── -->
+        <div id="main-view">
+            <div class="main-header">
+                <div class="user-info">
+                    <div class="user-avatar">👤</div>
+                    <span id="user-name" class="user-name">用户</span>
+                </div>
+                <button id="logout-btn" class="btn-logout">退出</button>
+            </div>
+
+            <div class="main-content">
+                <div class="order-card">
+                    <div class="card-icon">🎯</div>
+                    <h3>选择服务</h3>
+                    <p class="card-desc">专业匹配咨询服务</p>
+                    <button id="order-btn" class="btn-primary">立即下单</button>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- /#app -->
+
+    <!-- ── 地区选择模态框 ───────────────────────────────────── -->
+    <div id="region-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-icon">🌍</div>
+            <h3>请选择所在地区</h3>
+            <select id="province-select">
+                <option value="">请选择省份</option>
+            </select>
+            <button id="confirm-region-btn" class="btn-primary">下一步</button>
+        </div>
+    </div>
+
+    <!-- ── 开始匹配确认模态框 ───────────────────────────────── -->
+    <div id="confirm-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-icon">🚀</div>
+            <h3>确认开始匹配</h3>
+            <p class="confirm-tip">即将为您开始智能匹配服务</p>
+            <div class="confirm-actions">
+                <button id="cancel-match-btn" class="btn-cancel">取消</button>
+                <button id="start-match-btn" class="btn-primary" style="flex:1;">开始匹配</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── 匹配卡片模态框 ───────────────────────────────────── -->
+    <div id="match-modal" class="modal">
+        <div class="modal-content">
+            <h3>🔍 智能匹配中</h3>
+            <div class="card-stack" id="card-stack">
+                <div class="stack-card" id="stack-card-1">
+                    <span class="card-step">第一次匹配</span>
+                    <div class="card-avatar">🔍</div>
+                    <div class="card-title">智能筛选中</div>
+                    <div class="card-desc">正在为您智能筛选服务人员</div>
+                    <div class="card-status searching">
+                        <span class="spinner"></span>
+                        <span class="status-text">处理中</span>
+                    </div>
+                </div>
+                <div class="stack-card" id="stack-card-2">
+                    <span class="card-step">第二次匹配</span>
+                    <div class="card-avatar">🤖</div>
+                    <div class="card-title">智能筛选中</div>
+                    <div class="card-desc">正在为您智能筛选服务人员</div>
+                    <div class="card-status searching">
+                        <span class="spinner"></span>
+                        <span class="status-text">等待中</span>
+                    </div>
+                </div>
+                <div class="stack-card" id="stack-card-3">
+                    <span class="card-step">第三次匹配</span>
+                    <div class="card-avatar">👨‍💼</div>
+                    <div class="card-title">匹配服务人员</div>
+                    <div class="card-desc">正在为您智能筛选服务人员</div>
+                    <div class="card-status searching">
+                        <span class="spinner"></span>
+                        <span class="status-text">等待中</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── 成功模态框 ─────────────────────────────────────────── -->
+    <div id="success-modal" class="modal">
+        <div class="modal-content">
+            <div class="success-checkmark">✓</div>
+            <h3>匹配成功！</h3>
+            <div id="agent-info" class="agent-card" style="display:none;">
+                <div class="agent-avatar">👨‍💼</div>
+                <p class="agent-name" id="agent-name"></p>
+                <p class="agent-tip">扫码添加客服微信</p>
+                <div id="agent-qrcode"></div>
+            </div>
+            <button id="success-ok-btn" class="btn-primary" style="margin-top:16px;">完成</button>
+        </div>
+    </div>
+
+    <script>
+        /* ── 粒子背景 ─────────────────────────────────────────── */
+        (function() {
+            const container = document.getElementById('particles-bg');
+            const style = document.createElement('style');
+            style.innerHTML = '@keyframes floatP{0%{transform:translateY(0) translateX(0)}50%{transform:translateY(-18px) translateX(8px)}100%{transform:translateY(0) translateX(0)}}';
+            document.head.appendChild(style);
+            for (let i = 0; i < 60; i++) {
+                const p = document.createElement('div');
+                const size = Math.random() * 5 + 2;
+                p.style.cssText = 'position:absolute;width:' + size + 'px;height:' + size + 'px;border-radius:50%;background:rgba(255,255,255,' + (Math.random() * 0.4 + 0.1) + ');top:' + (Math.random() * 100) + '%;left:' + (Math.random() * 100) + '%;animation:floatP ' + (Math.random() * 10 + 6) + 's linear infinite;animation-delay:' + (Math.random() * 5) + 's';
+                container.appendChild(p);
+            }
+        })();
+
+        /* ── 浮动光球（替换爱心），随机 1~3 个，保持 3~5 个常驻 ── */
+        function spawnOrbs(count) {
+            for (let i = 0; i < count; i++) {
+                setTimeout(() => {
+                    const orb = document.createElement('div');
+                    orb.className = 'orb';
+                    orb.style.left = (Math.random() * 100) + '%';
+                    orb.style.bottom = '-20px';
+                    const hue = Math.random() > 0.5 ? '91,134,229' : '54,209,220';
+                    orb.style.background = 'rgba(' + hue + ',' + (Math.random() * 0.3 + 0.15) + ')';
+                    orb.style.animationDuration = (Math.random() * 4 + 5) + 's';
+                    orb.style.width = orb.style.height = (Math.random() * 10 + 8) + 'px';
+                    document.body.appendChild(orb);
+                    setTimeout(() => orb.remove(), 7000);
+                }, i * 300);
+            }
+        }
+        spawnOrbs(4);
+        setInterval(() => spawnOrbs(Math.floor(Math.random() * 2) + 2), 1800);
+
+        /* ── 状态变量 ─────────────────────────────────────────── */
+        let jwtToken = null, orderId = null, currentAgentId = null, provincesData = [];
+
+        const authView    = document.getElementById('auth-view');
+        const mainView    = document.getElementById('main-view');
+        const loginPhone  = document.getElementById('login-phone');
+        const loginCode   = document.getElementById('login-code');
+        const sendCodeBtn = document.getElementById('send-code-btn');
+        const loginBtn    = document.getElementById('login-btn');
+        const logoutBtn   = document.getElementById('logout-btn');
+        const userName    = document.getElementById('user-name');
+        const orderBtn    = document.getElementById('order-btn');
+        const authMessage = document.getElementById('auth-message');
+
+        const regionModal   = document.getElementById('region-modal');
+        const confirmModal  = document.getElementById('confirm-modal');
+        const matchModal    = document.getElementById('match-modal');
+        const successModal  = document.getElementById('success-modal');
+        let pendingProvinceId = null;
+
+        /* ── 工具函数 ─────────────────────────────────────────── */
+        function showMessage(msg, isError) {
+            authMessage.textContent = msg;
+            authMessage.className = 'message show ' + (isError ? 'error' : 'success');
+            setTimeout(() => { authMessage.className = 'message'; }, 3000);
+        }
+
+        function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+        function showView(view) {
+            if (view === 'auth') {
+                authView.classList.add('active');
+                mainView.classList.remove('active');
+            } else {
+                authView.classList.remove('active');
+                mainView.classList.add('active');
+            }
+        }
+
+        /* ── 省份数据 ─────────────────────────────────────────── */
+        async function loadProvinces() {
+            try {
+                const data = await fetch('/api/provinces').then(r => r.json());
+                if (data.provinces) {
+                    provincesData = data.provinces;
+                    const sel = document.getElementById('province-select');
+                    sel.innerHTML = '<option value="">请选择省份</option>';
+                    data.provinces.forEach(p => { sel.innerHTML += '<option value="' + p.id + '">' + p.name + '</option>'; });
+                }
+            } catch (e) { console.error('加载省份失败', e); }
+        }
+
+        /* ── 发送验证码 ───────────────────────────────────────── */
+        sendCodeBtn.onclick = async () => {
+            const phone = loginPhone.value.trim();
+            if (!phone || phone.length !== 11) { showMessage('请输入正确的11位手机号', true); return; }
+
+            sendCodeBtn.disabled = true;
+            let sec = 60;
+            sendCodeBtn.textContent = sec + 's';
+            const timer = setInterval(() => {
+                if (--sec <= 0) {
+                    clearInterval(timer);
+                    sendCodeBtn.disabled = false;
+                    sendCodeBtn.textContent = '获取验证码';
+                } else {
+                    sendCodeBtn.textContent = sec + 's';
+                }
+            }, 1000);
+
+            try {
+                const res = await fetch('/api/send_code', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ phone }) });
+                const data = await res.json();
+                if (res.ok) {
+                    showMessage('验证码已发送', false);
+                } else {
+                    showMessage(data.detail || '发送失败', true);
+                    clearInterval(timer); sendCodeBtn.disabled = false; sendCodeBtn.textContent = '获取验证码';
+                }
+            } catch (e) {
+                showMessage('网络错误', true);
+                clearInterval(timer); sendCodeBtn.disabled = false; sendCodeBtn.textContent = '获取验证码';
+            }
+        };
+
+        /* ── 登录 ─────────────────────────────────────────────── */
+        loginBtn.onclick = async () => {
+            const phone = loginPhone.value.trim(), code = loginCode.value.trim();
+            if (!phone || phone.length !== 11) { showMessage('请输入正确的11位手机号', true); return; }
+            if (!code || code.length !== 6)    { showMessage('请输入6位验证码', true); return; }
+            if (!document.getElementById('agree-agreement').checked) { showMessage('请先同意《用户服务协议》', true); return; }
+
+            try {
+                const res = await fetch('/api/login', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ phone, code }) });
+                const data = await res.json();
+                if (res.ok) {
+                    jwtToken = data.access_token;
+                    localStorage.setItem('token', jwtToken);
+                    userName.textContent = data.username || '用户';
+                    showView('main'); loadProvinces();
+                } else { showMessage(data.detail || '登录失败', true); }
+            } catch (e) { showMessage('网络错误', true); }
+        };
+
+        /* ── 退出 ─────────────────────────────────────────────── */
+        logoutBtn.onclick = () => {
+            localStorage.removeItem('token'); jwtToken = null;
+            loginPhone.value = ''; loginCode.value = '';
+            showView('auth');
+        };
+
+        /* ── 下单 ─────────────────────────────────────────────── */
+        orderBtn.onclick = () => {
+            document.getElementById('province-select').value = '';
+            regionModal.classList.add('show');
+        };
+
+        document.getElementById('confirm-region-btn').onclick = () => {
+            const provinceId = document.getElementById('province-select').value;
+            if (!provinceId) { alert('请选择省份'); return; }
+            pendingProvinceId = parseInt(provinceId);
+            regionModal.classList.remove('show');
+            confirmModal.classList.add('show');
+        };
+
+        document.getElementById('cancel-match-btn').onclick = () => {
+            confirmModal.classList.remove('show');
+            pendingProvinceId = null;
+        };
+
+        document.getElementById('start-match-btn').onclick = () => {
+            if (!pendingProvinceId) return;
+            confirmModal.classList.remove('show');
+            startMatching(pendingProvinceId);
+            pendingProvinceId = null;
+        };
+
+        /* ── 卡片堆叠逻辑 ─────────────────────────────────────── */
+        function resetCardStack() {
+            for (let i = 1; i <= 3; i++) {
+                const c = document.getElementById('stack-card-' + i);
+                c.classList.remove('swipe-out', 'push-up', 'active-card');
+                c.style.transform = c.style.opacity = c.style.zIndex = c.style.top = '';
+                c.querySelector('.card-status').className = 'card-status searching';
+                const sp = c.querySelector('.spinner'); if (sp) sp.style.display = 'inline-block';
+                const st = c.querySelector('.status-text'); if (st) st.textContent = i === 1 ? '处理中' : '等待中';
+                c.querySelector('.card-desc').textContent = '正在为您智能筛选服务人员';
+            }
+            setTimeout(() => {
+                document.getElementById('stack-card-1').classList.add('active-card');
+            }, 50);
+        }
+
+        function updateCard(step, title, desc, avatar, statusClass, statusText, spinner) {
+            const c = document.getElementById('stack-card-' + step);
+            c.querySelector('.card-title').textContent = title;
+            c.querySelector('.card-desc').textContent  = desc;
+            if (avatar) c.querySelector('.card-avatar').textContent = avatar;
+            c.querySelector('.card-status').className = 'card-status ' + statusClass;
+            const st = c.querySelector('.status-text'); if (st) st.textContent = statusText;
+            const sp = c.querySelector('.spinner'); if (sp) sp.style.display = spinner ? 'inline-block' : 'none';
+        }
+
+        async function swipeCard(step) {
+            const cur  = document.getElementById('stack-card-' + step);
+            const next = document.getElementById('stack-card-' + (step + 1));
+            cur.classList.remove('active-card');
+            cur.classList.add('swipe-out');
+            await delay(400);
+            cur.classList.remove('swipe-out');
+            cur.style.opacity = '0'; cur.style.transform = 'scale(0.8)'; cur.style.zIndex = '0';
+            if (next) {
+                next.style.transform = 'scale(0.86)'; next.style.opacity = '0.5';
+                next.style.top = '40px'; next.style.zIndex = '2';
+                await delay(50);
+                next.classList.add('push-up');
+                await delay(600);
+                next.classList.remove('push-up');
+                next.classList.add('active-card');
+                next.style.transform = next.style.opacity = next.style.top = '';
+                next.style.zIndex = '3';
+            }
+        }
+
+        /* ── 匹配流程 ─────────────────────────────────────────── */
+        async function startMatching(provinceId) {
+            matchModal.classList.add('show');
+            resetCardStack();
+
+            try {
+                const res = await fetch('/api/order', { method:'POST', headers:{'Authorization':'Bearer '+jwtToken,'Content-Type':'application/json'}, body: JSON.stringify({ province_id: provinceId }) });
+                const data = await res.json();
+                if (!res.ok) { alert('下单失败：' + (data.detail||'未知错误')); matchModal.classList.remove('show'); return; }
+                orderId = data.order_id;
+            } catch (e) { alert('网络错误'); matchModal.classList.remove('show'); return; }
+
+            await delay(1200);
+
+            for (let step = 1; step <= 3; step++) {
+                try {
+                    const res = await fetch('/api/match/step', { method:'POST', headers:{'Authorization':'Bearer '+jwtToken,'Content-Type':'application/json'}, body: JSON.stringify({ step }) });
+                    const data = await res.json();
+
+                    if (data.matched) {
+                        let avatar='👨‍💼', title='匹配成功', desc='服务人员已就绪', sc='success', st='✓ 已匹配', sp=false;
+                        if (data.real && step === 3) {
+                            avatar = data.avatar||'👨‍💼'; title = data.name||'服务人员匹配成功';
+                            currentAgentId = data.agent_id; orderId = data.order_id;
+                        } else if (!data.real) {
+                            avatar = data.avatar||'🤖';
+                            title  = data.name||'服务人员匹配中';
+                            desc   = data.status==='busy' ? '当前忙碌' : '已就绪';
+                            sc     = data.status==='busy' ? 'searching' : 'success';
+                            st     = data.status==='busy' ? '⏳ 等待中' : '✓ 成功';
+                            sp     = data.status==='busy';
+                        }
+                        updateCard(step, title, desc, avatar, sc, st, sp);
+                    } else {
+                        updateCard(step, '匹配失败', data.message||'暂无可用资源', '❌', 'failed', '✗ 失败', false);
+                        await delay(2000); matchModal.classList.remove('show'); return;
+                    }
+                } catch (e) { updateCard(step, '网络错误', '请检查网络连接', '⚠️', 'failed', '✗ 错误', false); }
+
+                await delay(2500);
+                if (step < 3) { await swipeCard(step); await delay(500); }
+            }
+
+            await delay(1200);
+            matchModal.classList.remove('show');
+            setTimeout(() => { showSuccessWithAgent(); }, 300);
+        }
+
+        /* ── 成功展示 ─────────────────────────────────────────── */
+        async function showSuccessWithAgent() {
+            if (currentAgentId) {
+                try {
+                    const res = await fetch('/api/agent/qr/'+currentAgentId, { headers:{'Authorization':'Bearer '+jwtToken} });
+                    const data = await res.json();
+                    if (res.ok) {
+                        document.getElementById('agent-info').style.display = 'block';
+                        document.getElementById('agent-name').textContent = data.wechat_id || '客服';
+                        if (data.wechat_qr) {
+                            document.getElementById('agent-qrcode').innerHTML = '<img src="' + data.wechat_qr + '" class="agent-qr-img" alt="客服微信">';
+                        } else {
+                            document.getElementById('agent-qrcode').innerHTML = '<p>暂无二维码<br>客服ID: ' + (data.wechat_id||'无') + '</p>';
+                        }
+                    }
+                } catch (e) { console.error('获取客服信息失败', e); }
+            }
+            successModal.classList.add('show');
+        }
+
+        document.getElementById('success-ok-btn').onclick = () => {
+            successModal.classList.remove('show');
+            currentAgentId = null; orderId = null;
+        };
+
+        /* ── 输入过滤 ─────────────────────────────────────────── */
+        loginPhone.oninput = function() { this.value = this.value.replace(/\D/g,''); };
+        loginCode.oninput  = function() { this.value = this.value.replace(/\D/g,''); };
+
+        /* ── 在线人数 ─────────────────────────────────────────── */
+        async function loadOnlineCount() {
+            try {
+                const data = await fetch('/api/online_count').then(r => r.json());
+                document.getElementById('online-count').textContent = data.online_count.toLocaleString();
+            } catch (e) { document.getElementById('online-count').textContent = '3,000'; }
+        }
+
+        /* ── 初始化 ───────────────────────────────────────────── */
+        window.onload = function() {
+            loadOnlineCount();
+            const token = localStorage.getItem('token');
+            if (token) {
+                try {
+                    const payload = JSON.parse(atob(token.split('.')[1]));
+                    jwtToken = token;
+                    userName.textContent = payload.username || '用户';
+                    showView('main'); loadProvinces();
+                } catch (e) { localStorage.removeItem('token'); showView('auth'); }
+            } else {
+                showView('auth');
+            }
+        };
+    </script>
+</body>
+</html>

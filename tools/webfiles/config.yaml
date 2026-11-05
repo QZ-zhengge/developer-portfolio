@@ -1,0 +1,18 @@
+database:
+  host: localhost
+  port: 3306
+  username: root
+  password: guojiaqi
+  name: private_cloud
+
+app:
+  host: 0.0.0.0
+  port: 8000
+  root_directory: Z:/private_cloud_storage
+  max_file_size: 104857600
+  jwt_secret: private-cloud-secret-key-2026
+  jwt_expire_hours: 24
+
+admin:
+  username: admin
+  password: admin123

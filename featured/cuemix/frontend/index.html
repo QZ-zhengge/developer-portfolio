@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CueMix 耳返工作台</title>
+    <script>
+      // 启动错误陷阱：必须先于业务代码挂载。
+      // 任何 JS 异常都会 (1) 在窗口底部显示可见红条；(2) 写入 CueMixData/logs/cuemix.log。
+      // 这样"白屏/黑屏"就永远有迹可循，而不是无声无息。
+      (function () {
+        // 探测上报：不依赖 Wails 绑定，走 Go 侧 asset 中间件
+        function probe(stage) {
+          try { fetch('/boot?stage=' + encodeURIComponent(stage)).catch(function () {}) } catch (e) {}
+        }
+        probe('inline-trap')
+        window.__cmProbe = probe
+        function report(kind, detail) {
+          var msg = kind + ': ' + detail
+          probe('error/' + msg.slice(0, 200))
+          try {
+            var el = document.getElementById('cm-boot-error')
+            if (!el) {
+              el = document.createElement('div')
+              el.id = 'cm-boot-error'
+              el.style.cssText =
+                'position:fixed;left:0;right:0;bottom:0;z-index:99999;' +
+                'background:#6e1f28;color:#ffe;border:1px solid #a55;' +
+                'font:12px/1.5 Consolas,monospace;padding:8px 12px;' +
+                'white-space:pre-wrap;max-height:45vh;overflow:auto;'
+              ;(document.body || document.documentElement).appendChild(el)
+            }
+            el.textContent += (el.textContent ? '\n' : '') + msg
+          } catch (e) { /* 忽略显示失败 */ }
+          try {
+            var app = window.go && window.go.main && window.go.main.App
+            if (app) { app.Log('error', 'boot ' + msg).catch(function () {}) }
+          } catch (e) { /* 绑定可能尚未注入 */ }
+          try { console.error(msg) } catch (e) {}
+        }
+        // 捕获阶段：资源加载失败（JS/CSS 404、语法错误导致的模块加载失败）
+        // 只在捕获阶段能听到，冒泡阶段监听是听不到的
+        window.addEventListener('error', function (e) {
+          if (e.target && e.target.tagName) {
+            report('资源加载失败', (e.target.tagName) + ' ' + (e.target.src || e.target.href || ''))
+          } else {
+            report('JS错误', e.message + ' @ ' + (e.filename || '?') + ':' + e.lineno + ':' + e.colno)
+          }
+        }, true)
+        window.addEventListener('unhandledrejection', function (e) {
+          var r = e.reason
+          report('Promise异常', r && r.stack ? r.stack : String(r))
+        })
+        window.addEventListener('DOMContentLoaded', function () {
+          probe('dom-content-loaded')
+          // 2 秒后检查 Vue 是否挂载成功（一次性，结果写入日志便于远程排查）
+          setTimeout(function () {
+            var app = document.getElementById('app')
+            var facts = {
+              appExists: !!app,
+              appChildren: app ? app.children.length : -1,
+              appHtml: app ? app.innerHTML.slice(0, 160) : '',
+              bodyHtml: document.body.innerHTML.slice(0, 300),
+              vueFlag: !!window.__cmVueMounted,
+              hasTopbar: !!document.querySelector('.topbar'),
+              url: location.href,
+            }
+            probe('check2s/' + JSON.stringify(facts))
+            if (!app || app.children.length === 0) {
+              probe('vue-not-mounted')
+              report('启动卡住', '2 秒后界面仍未挂载。若持续黑屏，请把 CueMixData/logs/cuemix.log 发给开发者。')
+            } else {
+              probe('vue-mounted-ok')
+            }
+          }, 2000)
+        })
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

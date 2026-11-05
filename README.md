@@ -27,6 +27,10 @@
 
 [Project Controller](tools/project-controller/) 用 WinForms 和 PowerShell 编排本地项目。其余工具包括 [SSH Connector](tools/ssh-connector/)、[文件分发](tools/file-download/)、[温度监控](tools/temperature-monitor/)、[WebFiles](tools/webfiles/)、[MBTI 问卷](tools/mbti-quiz/) 与 AI 聊天试验。另有 [WinForms 实验](experiments/winforms/) 与 [立创 EDA 设计](hardware/lceda-design/)。
 
+## 面试讲解
+
+[打开作品集展示与面试指南](docs/INTERVIEW.md)。指南包含 60 秒开场、按岗位选项目、五分钟代码演示及 HR 常见提问。每个项目的中文 README 均有独立问答和逐文件代码索引。
+
 ## 构建与归档说明
 
 - [项目索引及版本关系](docs/PROJECTS.md) 记录各目录的归类和主版本选择。

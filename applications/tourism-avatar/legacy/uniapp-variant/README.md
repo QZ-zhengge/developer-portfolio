@@ -1,76 +1,37 @@
-# 文旅数字人 uni-app 项目
+# 随行 UniApp 历史工作副本
 
-## 项目结构
+保留跨端实现的另一工作版本，适合比较页面与数字人交互变化。
 
-每个页面均拆分为三个独立文件：
+## 代码从哪里读
 
-```
-pages/
-├── home/
-│   ├── index.vue    # 模板（template）
-│   ├── index.js     # 逻辑（Vue component options）
-│   └── index.css    # 样式
-├── moments/
-│   ├── index.vue
-│   ├── index.js
-│   └── index.css
-├── digital-human/
-│   ├── index.vue
-│   ├── index.js
-│   └── index.css
-├── map/
-│   ├── index.vue
-│   ├── index.js
-│   └── index.css
-├── scenic/
-│   ├── index.vue
-│   ├── index.js
-│   └── index.css
-└── mine/
-    ├── index.vue
-    ├── index.js
-    └── index.css
+| 入口 | 负责什么 |
+| --- | --- |
+| [App.vue](App.vue) | 应用入口 |
+| [pages.json](pages.json) | 页面定义 |
+| [pages/digital-stream](pages/digital-stream) | 数字人页面 |
+| [config/index.js](config/index.js) | 环境配置 |
+| [utils/xunfei-ws.js](utils/xunfei-ws.js) | 连接逻辑 |
 
-components/
-└── bottom-nav/
-    ├── index.vue    # 模板
-    ├── index.js     # 逻辑
-    └── index.css    # 样式
-```
+## 一条业务链路
 
-`index.vue` 通过以下方式引入外部 JS 和 CSS：
-- `import script from './index.js'` → 引入逻辑
-- `@import './index.css'` → 引入样式
+按页面注册追踪数字人界面和连接模块，再与主版配置、页面和接口封装做差异比较。
 
-## 页面说明
+## 运行与验证
 
-| 页面 | 路径 | 说明 |
-|------|------|------|
-| 首页 | /pages/home/index | 轮播图、8宫格、快捷入口、旅友圈精选 |
-| 旅友圈 | /pages/moments/index | 朋友圈样式、发布、点赞、评论、删除、自定义tabbar |
-| 数字人导航 | /pages/digital-human/index | 数字人播放、快捷问题、字幕 |
-| 地图 | /pages/map/index | 占位页面 |
-| 图谱 | /pages/scenic/index | 占位页面 |
-| 我的 | /pages/mine/index | 占位页面 |
-| 数字人直播（原有） | /pages/index/index | 原有数字人流媒体直播页（单文件 Vue） |
+用 HBuilderX 和自有测试服务复现。作为历史快照，开发主线使用旅游项目中的 uniapp 目录。
 
-## 配置说明
+## 面试可能会问
 
-### 腾讯位置服务
-打开 `config/index.js`，将 `QQ_MAP_KEY` 替换为你自己的腾讯位置服务 Key。
+**为什么单独归档？**
 
-### 后端地址
-数字人相关页面连接后端地址：`http://192.0.2.1:8000`
+副本保留与主版不同的页面和配置，可查找曾经尝试的实现。
 
-## 静态资源占位
+**怎样判断差异有价值？**
 
-- `static/tabbar/*.png` — tabBar 图标（需替换）
-- `static/assets/posts/*.jpg` — 旅友圈帖子图片（需替换）
-- `static/assets/carousel/hero_1.jpg` — 旅友圈横幅（需替换）
+先排除构建和配置噪声，再比较页面行为、数据契约和平台兼容性。
 
-## 使用方法
+## 继续阅读
 
-1. 用 HBuilderX 打开 `Z:\stuio_uniapp`
-2. 替换占位图标和图片
-3. 修改 `config/index.js` 中的腾讯位置服务 Key
-4. 运行到浏览器或手机预览
+- [逐文件代码索引](CODE_INDEX.md)
+- [作品集展示与面试指南](../../../../docs/INTERVIEW.md)
+- [原项目说明与操作细节](README-REFERENCE.md)

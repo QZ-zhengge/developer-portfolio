@@ -12,11 +12,11 @@
 
 | 岗位 | 主讲 | 备用 | 建议打开的证据 |
 | --- | --- | --- | --- |
-| Go / 后端 | [NAT Tunnel](../featured/nat-tunnel/README.md) | [文旅游客 API](../applications/tourism-avatar/visitor-api/README.md)、[饥荒运维](../featured/dst-server-toolkit/README.md) | 协议帧与心跳、FastAPI 路由、SSE 状态处理 |
-| C++ / 桌面 | [红途职引 v2](../applications/htzy/v2/README.md) | [取色器](../featured/windows-color-picker/README.md)、[CueMix](../featured/cuemix/README.md) | CMake 与模块划分、Win32 消息路径、桌面端的音频任务编排 |
-| 前端 / 全栈 | [文旅管理 Web](../applications/tourism-avatar/admin-web/README.md) | [红途职引 v2](../applications/htzy/v2/README.md)、[WebFiles](../tools/webfiles/README.md) | 一个实际页面、接口封装、服务端鉴权和异常反馈 |
-| Android | [随行原生 Android](../applications/tourism-avatar/android/README.md) | [Android H5 外壳](../applications/tourism-avatar/android-shell/README.md)、[随行 UniApp](../applications/tourism-avatar/uniapp/README.md) | Compose 页面、HTTP 与 WebSocket 分工、权限与生命周期 |
-| AI 应用 | [ColorMate](../featured/colormate-training/README.md) | [文档分析](../applications/document-ai/README.md)、[CueMix](../featured/cuemix/README.md) | 数据和训练入口、外部模型服务边界、传统 DSP 的验证方法 |
+| Go / 后端 | [NAT Tunnel](https://github.com/QZ-zhengge/nat-tunnel/blob/main/README.md) | [文旅游客 API](https://github.com/QZ-zhengge/tourism-avatar/blob/main/visitor-api/README.md)、[饥荒运维](https://github.com/QZ-zhengge/dst-server-toolkit/blob/main/README.md) | 协议帧与心跳、FastAPI 路由、SSE 状态处理 |
+| C++ / 桌面 | [红途职引 v2](https://github.com/QZ-zhengge/htzy/blob/main/v2/README.md) | [取色器](https://github.com/QZ-zhengge/windows-color-picker/blob/main/README.md)、[CueMix](https://github.com/QZ-zhengge/cuemix/blob/main/README.md) | CMake 与模块划分、Win32 消息路径、桌面端的音频任务编排 |
+| 前端 / 全栈 | [文旅管理 Web](https://github.com/QZ-zhengge/tourism-avatar/blob/main/admin-web/README.md) | [红途职引 v2](https://github.com/QZ-zhengge/htzy/blob/main/v2/README.md)、[WebFiles](https://github.com/QZ-zhengge/webfiles/blob/main/README.md) | 一个实际页面、接口封装、服务端鉴权和异常反馈 |
+| Android | [随行原生 Android](https://github.com/QZ-zhengge/tourism-avatar/blob/main/android/README.md) | [Android H5 外壳](https://github.com/QZ-zhengge/tourism-avatar/blob/main/android-shell/README.md)、[随行 UniApp](https://github.com/QZ-zhengge/tourism-avatar/blob/main/uniapp/README.md) | Compose 页面、HTTP 与 WebSocket 分工、权限与生命周期 |
+| AI 应用 | [ColorMate](https://github.com/QZ-zhengge/colormate-training/blob/main/README.md) | [文档分析](https://github.com/QZ-zhengge/document-ai/blob/main/README.md)、[CueMix](https://github.com/QZ-zhengge/cuemix/blob/main/README.md) | 数据和训练入口、外部模型服务边界、传统 DSP 的验证方法 |
 
 ## 五分钟代码演示
 
@@ -38,7 +38,7 @@
 用实际验证记录回答。NAT Tunnel 整理版通过 Go 编译和静态检查，真实隧道尚未做现场连通性验证。CueMix 有原目录交付产物，当前归档验证了 NCM 模块。若展示历史快照，说明它用于比较版本。
 
 **遇到过什么最难的问题？**  
-选你记得细节的真实案例。可以从 [StepX 真机修复记录](../applications/stepx/ARTIFACT-2026-04-22-bugfix.md) 复习地图点击、登录和步数同步。讲清现象、复现、定位证据、修改点和如何避免复发。
+选你记得细节的真实案例。可以从 [StepX 真机修复记录](https://github.com/QZ-zhengge/stepx/blob/main/ARTIFACT-2026-04-22-bugfix.md) 复习地图点击、登录和步数同步。讲清现象、复现、定位证据、修改点和如何避免复发。
 
 **为什么项目分这么多目录？**  
 首页选了五项代表作。业务应用按主版本展示，有差异的工作副本放到历史目录。这能让面试官快速看到当前实现，同时保留演进上下文。
